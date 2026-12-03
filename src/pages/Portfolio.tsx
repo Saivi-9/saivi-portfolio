@@ -12,6 +12,8 @@ import {
   Gamepad2,
   Cpu,
   ChevronDown,
+  ChevronLeft,
+  ChevronRight,
   Send,
   CheckCircle,
   AlertCircle,
@@ -280,6 +282,25 @@ export default function Portfolio() {
       ? FLAGSHIP_PROJECTS
       : FLAGSHIP_PROJECTS.filter((p) => p.category === activeCategory);
 
+  const categoryCounts = FLAGSHIP_PROJECTS.reduce<Record<string, number>>(
+    (acc, project) => {
+      acc[project.category] = (acc[project.category] ?? 0) + 1;
+      return acc;
+    },
+    { All: FLAGSHIP_PROJECTS.length },
+  );
+
+  const dialogProjects = filteredProjects.length > 0 ? filteredProjects : FLAGSHIP_PROJECTS;
+  const selectedDialogIndex = Math.max(
+    0,
+    dialogProjects.findIndex((p) => p.id === selectedProject.id),
+  );
+
+  const stepSelectedProject = (direction: -1 | 1) => {
+    const nextIndex = (selectedDialogIndex + direction + dialogProjects.length) % dialogProjects.length;
+    setSelectedProject(dialogProjects[nextIndex]);
+  };
+
   const getCategoryIcon = (cat: ProjectCaseStudy["category"]) => {
     if (cat === "AI & ML") return <Database size={24} className="text-primary" />;
     if (cat === "C++ Systems") return <Cpu size={24} className="text-primary" />;
@@ -537,6 +558,7 @@ export default function Portfolio() {
                 <button
                   key={cat}
                   type="button"
+                  aria-pressed={activeCategory === cat}
                   onClick={() => setActiveCategory(cat)}
                   className={`px-4 py-2 font-mono text-xs uppercase tracking-wider border transition-all cursor-pointer ${
                     activeCategory === cat
@@ -544,7 +566,7 @@ export default function Portfolio() {
                       : "bg-card text-muted-foreground border-border hover:border-primary/50 hover:text-foreground"
                   }`}
                 >
-                  {cat}
+                  {cat} ({categoryCounts[cat] ?? 0})
                 </button>
               ))}
             </div>
@@ -705,14 +727,35 @@ export default function Portfolio() {
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-4 border-t border-border pt-5">
-            <a
-              href={selectedProject.repoUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="px-6 py-3 bg-primary text-primary-foreground font-mono text-xs font-bold uppercase tracking-wider hover:bg-primary/90 transition-colors flex items-center gap-2"
-            >
-              Open GitHub Repository <ExternalLink size={14} />
-            </a>
+            <div className="flex flex-wrap items-center gap-2">
+              <a
+                href={selectedProject.repoUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="px-6 py-3 bg-primary text-primary-foreground font-mono text-xs font-bold uppercase tracking-wider hover:bg-primary/90 transition-colors flex items-center gap-2"
+              >
+                Open GitHub Repository <ExternalLink size={14} />
+              </a>
+              <button
+                type="button"
+                onClick={() => stepSelectedProject(-1)}
+                aria-label="Previous case study"
+                className="px-3 py-3 border border-border font-mono text-xs uppercase tracking-wider hover:border-primary/50 hover:text-primary transition-colors cursor-pointer flex items-center gap-1"
+              >
+                <ChevronLeft size={14} /> Prev
+              </button>
+              <span className="px-2 font-mono text-xs text-muted-foreground">
+                {String(selectedDialogIndex + 1).padStart(2, "0")} / {String(dialogProjects.length).padStart(2, "0")}
+              </span>
+              <button
+                type="button"
+                onClick={() => stepSelectedProject(1)}
+                aria-label="Next case study"
+                className="px-3 py-3 border border-border font-mono text-xs uppercase tracking-wider hover:border-primary/50 hover:text-primary transition-colors cursor-pointer flex items-center gap-1"
+              >
+                Next <ChevronRight size={14} />
+              </button>
+            </div>
             <form method="dialog">
               <button
                 type="submit"
