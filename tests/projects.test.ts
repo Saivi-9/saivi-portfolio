@@ -1,0 +1,65 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {
+  FLAGSHIP_PROJECTS,
+  PROJECT_FILTER_CATEGORIES,
+  computeCategoryCounts,
+  filterFlagshipProjects,
+  stepProjectIndex,
+  validateContactInput,
+} from "../src/data/projects.ts";
+
+test("computeCategoryCounts tallies all flagship categories accurately", () => {
+  const counts = computeCategoryCounts(FLAGSHIP_PROJECTS);
+  assert.equal(counts.All, FLAGSHIP_PROJECTS.length);
+  assert.equal(counts["AI & ML"], 3);
+  assert.equal(counts["C++ Systems"], 1);
+  assert.equal(counts["Full-Stack Web"], 2);
+  assert.equal(
+    counts["AI & ML"] + counts["C++ Systems"] + counts["Full-Stack Web"],
+    counts.All,
+  );
+  assert.equal(PROJECT_FILTER_CATEGORIES.length, 4);
+});
+
+test("filterFlagshipProjects filters by category, keyword, and tech stack", () => {
+  assert.equal(filterFlagshipProjects(FLAGSHIP_PROJECTS, "All").length, 6);
+
+  const pytorchMatches = filterFlagshipProjects(FLAGSHIP_PROJECTS, "All", "  pytorch ");
+  assert.deepEqual(
+    pytorchMatches.map((p) => p.id),
+    ["deep-health-ai"],
+  );
+
+  const webPythonMatches = filterFlagshipProjects(FLAGSHIP_PROJECTS, "Full-Stack Web", "Flask");
+  assert.deepEqual(
+    webPythonMatches.map((p) => p.id),
+    ["smart-student-planner"],
+  );
+
+  const emptyMatches = filterFlagshipProjects(FLAGSHIP_PROJECTS, "C++ Systems", "PyTorch");
+  assert.deepEqual(emptyMatches, []);
+});
+
+test("stepProjectIndex wraps circularly in both directions and guards empty/out-of-range inputs", () => {
+  assert.equal(stepProjectIndex(0, -1, 6), 5);
+  assert.equal(stepProjectIndex(5, 1, 6), 0);
+  assert.equal(stepProjectIndex(2, 1, 6), 3);
+  assert.equal(stepProjectIndex(99, 1, 4), 0);
+  assert.equal(stepProjectIndex(0, 1, 0), 0);
+});
+
+test("validateContactInput enforces required fields and email format", () => {
+  assert.equal(
+    validateContactInput({ name: " ", email: "a@b.com", message: "Hi" }),
+    "All fields are required.",
+  );
+  assert.equal(
+    validateContactInput({ name: "Ola", email: "not-an-email", message: "Hello" }),
+    "Please enter a valid email address.",
+  );
+  assert.equal(
+    validateContactInput({ name: "Ola", email: "saivitimm8@gmail.com", message: "Hello!" }),
+    null,
+  );
+});

@@ -11,7 +11,8 @@ export function ParticleBackground() {
     if (!ctx) return;
 
     let particles: Array<{ x: number; y: number; size: number; speedX: number; speedY: number; opacity: number; opacitySpeed: number }> = [];
-    let animationFrameId: number;
+    let animationFrameId: number | null = null;
+    const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
 
     const resize = () => {
       canvas.width = window.innerWidth;
@@ -35,20 +36,22 @@ export function ParticleBackground() {
       }
     };
 
-    const animate = () => {
+    const renderFrame = (shouldStep: boolean) => {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
 
       particles.forEach((p) => {
-        p.x += p.speedX;
-        p.y += p.speedY;
-        p.opacity += p.opacitySpeed;
+        if (shouldStep) {
+          p.x += p.speedX;
+          p.y += p.speedY;
+          p.opacity += p.opacitySpeed;
 
-        if (p.opacity <= 0.1 || p.opacity >= 0.6) p.opacitySpeed *= -1;
+          if (p.opacity <= 0.1 || p.opacity >= 0.6) p.opacitySpeed *= -1;
 
-        if (p.x < 0) p.x = canvas.width;
-        if (p.x > canvas.width) p.x = 0;
-        if (p.y < 0) p.y = canvas.height;
-        if (p.y > canvas.height) p.y = 0;
+          if (p.x < 0) p.x = canvas.width;
+          if (p.x > canvas.width) p.x = 0;
+          if (p.y < 0) p.y = canvas.height;
+          if (p.y > canvas.height) p.y = 0;
+        }
 
         ctx.beginPath();
         ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
@@ -72,23 +75,51 @@ export function ParticleBackground() {
           }
         }
       }
+    };
 
+    const animate = () => {
+      if (motionQuery.matches) {
+        renderFrame(false);
+        animationFrameId = null;
+        return;
+      }
+      renderFrame(true);
       animationFrameId = requestAnimationFrame(animate);
     };
 
-    window.addEventListener("resize", resize);
+    const handleResize = () => {
+      resize();
+      if (motionQuery.matches) {
+        renderFrame(false);
+      }
+    };
+
+    const handleMotionChange = () => {
+      if (animationFrameId !== null) {
+        cancelAnimationFrame(animationFrameId);
+        animationFrameId = null;
+      }
+      animate();
+    };
+
+    window.addEventListener("resize", handleResize);
+    motionQuery.addEventListener("change", handleMotionChange);
     resize();
     animate();
 
     return () => {
-      window.removeEventListener("resize", resize);
-      cancelAnimationFrame(animationFrameId);
+      window.removeEventListener("resize", handleResize);
+      motionQuery.removeEventListener("change", handleMotionChange);
+      if (animationFrameId !== null) {
+        cancelAnimationFrame(animationFrameId);
+      }
     };
   }, []);
 
   return (
     <canvas
       ref={canvasRef}
+      aria-hidden="true"
       className="absolute inset-0 pointer-events-none z-0"
       style={{ opacity: 0.6 }}
     />

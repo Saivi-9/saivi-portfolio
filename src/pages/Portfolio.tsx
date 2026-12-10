@@ -2,6 +2,16 @@ import React, { useState, useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 import { ParticleBackground } from "@/components/ParticleBackground";
 import {
+  FLAGSHIP_PROJECTS,
+  PROJECT_FILTER_CATEGORIES,
+  computeCategoryCounts,
+  filterFlagshipProjects,
+  stepProjectIndex,
+  validateContactInput,
+  type ProjectCaseStudy,
+  type ProjectFilterCategory,
+} from "@/data/projects";
+import {
   Mail,
   Phone,
   Github,
@@ -9,11 +19,11 @@ import {
   ExternalLink,
   Code2,
   Database,
-  Gamepad2,
   Cpu,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
+  Search,
   Send,
   CheckCircle,
   AlertCircle,
@@ -23,6 +33,8 @@ import {
   Terminal,
   ShieldCheck,
 } from "lucide-react";
+
+export { FLAGSHIP_PROJECTS, type ProjectCaseStudy };
 
 const fadeIn = {
   hidden: { opacity: 0, y: 20 },
@@ -37,165 +49,10 @@ const staggerContainer = {
   },
 };
 
-export interface ProjectCaseStudy {
-  id: string;
-  title: string;
-  category: "AI & ML" | "C++ Systems" | "Full-Stack Web";
-  domainBadge: string;
-  summary: string;
-  problemStatement: string;
-  architectureHighlights: string[];
-  metrics: Array<{ label: string; value: string }>;
-  techStack: string[];
-  repoUrl: string;
-}
-
-export const FLAGSHIP_PROJECTS: ProjectCaseStudy[] = [
-  {
-    id: "deep-health-ai",
-    title: "Deep Health AI v2.0",
-    category: "AI & ML",
-    domainBadge: "CLINICAL AI / PYTORCH & REACT PACS",
-    summary:
-      "Enterprise multi-modal clinical decision support suite across Thoracic Radiology (Grad-CAM CNNs), 1D ECG Electrophysiology (Autoencoder & ResNet1D), 20-Biomarker Cardiology EHR Triage, and a real-time PACS Workstation.",
-    problemStatement:
-      "Clinical diagnostic pipelines often isolate imaging, biosignals, and tabular EHR data without calibrated uncertainty or visual explainability for clinicians.",
-    architectureHighlights: [
-      "2D ResidualChestCNN + ResNet-18 & MobileNetV2 transfer learning with Spatial Attention, Grad-CAM localization overlays, and Monte Carlo Dropout epistemic uncertainty.",
-      "1D Convolutional Autoencoder & ResNet1D trained on MIT-BIH & synthetic arrhythmia cohorts with automated QRS/PR/QTc/ST telemetry extraction.",
-      "20-biomarker Stacking Ensemble Cardiology EHR triage engine with multi-modal CXR + ECG risk fusion.",
-      "FastAPI microservice with `/v1/system/diagnostics`, `/v1/clinical/biomarker-audit`, `/v1/clinical/cardiovascular-profile`, `/v1/clinical/ischemic-burden`, `/v1/clinical/cardiometabolic-index`, `/v1/clinical/chronotropic-reserve`, `/v1/clinical/vascular-stiffness`, `/v1/clinical/myocardial-supply-demand`, `/v1/clinical/coronary-perfusion-pressure`, `/v1/clinical/autonomic-recovery`, `/v1/clinical/ventricular-workload-reserve`, `/v1/ecg/clinical-summary`, and an interactive React 19 medical PACS workstation.",
-    ],
-    metrics: [
-      { label: "CXR Test Accuracy", value: "100% (1.00 AUC)" },
-      { label: "ECG Anomaly ROC-AUC", value: "0.9714" },
-      { label: "EHR Biomarkers", value: "20 Engineered" },
-      { label: "Trained Checkpoints", value: "9 Models" },
-    ],
-    techStack: ["Python", "PyTorch", "FastAPI", "React 19", "TypeScript", "Tailwind CSS", "Docker"],
-    repoUrl: "https://github.com/Saivi-9/deep-health-ai",
-  },
-  {
-    id: "student-performance-predictor",
-    title: "Student Performance Predictor v2.0",
-    category: "AI & ML",
-    domainBadge: "ML STUDIO / SCIKIT-LEARN & LIGHTGBM",
-    summary:
-      "20,000-row academic performance forecasting studio featuring 28 engineered behavioral features, a 9-model cross-validation tournament, per-student feature attribution, and a What-If sensitivity simulator.",
-    problemStatement:
-      "Static grade calculators fail to capture nonlinear interactions between sleep deficit, formative quiz momentum, study efficiency, and digital distraction.",
-    architectureHighlights: [
-      "Automated feature engineering pipeline deriving study efficiency, academic momentum, cognitive sleep deficit, engagement score, and wellbeing index.",
-      "9-model 5-fold cross-validation tournament benchmarking LightGBM, HistGradientBoosting, Stacking Ensemble, MLP Neural Network, Random Forest, Extra Trees, Ridge, and ElasticNet.",
-      "Interactive React Coaching Studio with `/v1/predict/model-consensus`, `/v1/predict/cohort-benchmark`, `/v1/predict/study-efficiency-audit`, `/v1/predict/grade-tier-readiness`, `/v1/predict/attendance-coursework-synergy`, `/v1/predict/sleep-cognitive-recovery`, `/v1/predict/practice-mastery-roi`, `/v1/predict/time-budget-allocation`, `/v1/predict/exam-readiness-velocity`, `/v1/predict/academic-resilience`, `/v1/predict/consistency-momentum`, What-If intervention trajectory simulations, and live Hugging Face Hub benchmark integration.",
-    ],
-    metrics: [
-      { label: "Cohort Size", value: "20,000 Students" },
-      { label: "Pipeline Features", value: "28 Features" },
-      { label: "Test R² Score", value: "0.8385" },
-      { label: "Model Registry", value: "9 Pipelines" },
-    ],
-    techStack: ["Python", "Scikit-Learn", "LightGBM", "FastAPI", "React 19", "TypeScript", "Hugging Face Hub"],
-    repoUrl: "https://github.com/Saivi-9/student-performance-predictor",
-  },
-  {
-    id: "cortex-cpp",
-    title: "CortexCPP v2.0",
-    category: "C++ Systems",
-    domainBadge: "NATIVE C++20 / SEMANTIC SEARCH & GRAPH",
-    summary:
-      "Zero-dependency native C++20 developer intelligence engine providing sub-millisecond hybrid BM25F + 128-D vector search, PageRank + Tarjan SCC dependency graphs, MinHash LSH clone detection, and an embedded WinSock2 Web Studio.",
-    problemStatement:
-      "Auditing and navigating large polyglot repositories typically requires heavy Node/JVM/Python runtimes or external cloud indexing services.",
-    architectureHighlights: [
-      "Parallel `std::jthread` polyglot lexer & AST-lite symbol extractor computing McCabe Cyclomatic Complexity across 12+ languages.",
-      "Hybrid Reciprocal Rank Fusion combining field-weighted BM25F with 128-D Signed Random Projection dense embeddings.",
-      "20-iteration PageRank architectural hub ranking and Tarjan's Strongly Connected Components ($O(V + E)$) circular dependency detector.",
-      "64-hash MinHash LSH clone detection, FNV-1a checksummed binary snapshots (`CTXI`), and overlapped Win32 `ReadDirectoryChangesW` live file watching.",
-    ],
-    metrics: [
-      { label: "Indexing Throughput", value: "908,810 tok/s" },
-      { label: "Hybrid Query Latency", value: "0.38 – 0.71 ms" },
-      { label: "External Dependencies", value: "Zero (Pure C++20)" },
-      { label: "CTest Verification", value: "5/5 Suites" },
-    ],
-    techStack: ["C++20", "CMake", "Win32 API", "WinSock2", "HTML5 Canvas", "CTest"],
-    repoUrl: "https://github.com/Saivi-9/cortex-cpp",
-  },
-  {
-    id: "oluwarotimi-specialist-clinic",
-    title: "Oluwarotimi Specialist Clinic",
-    category: "Full-Stack Web",
-    domainBadge: "HEALTHCARE WEB / NEXT.JS & CLOUDFLARE",
-    summary:
-      "Production cardiology clinic and diagnostic centre platform featuring patient-friendly heart-health guidance, WhatsApp visit scheduling, and fail-closed idempotent appointment email delivery.",
-    problemStatement:
-      "Medical clinic websites need zero-PII-leakage appointment request delivery with strict protection against cross-origin spam, replay attacks, and provider outages.",
-    architectureHighlights: [
-      "Fail-closed appointment request handler enforcing strict Origin verification, honeypot fields, 15-minute per-client rate limiting, and UUIDv4 idempotency keys.",
-      "Dual-channel patient scheduling supporting instant structured WhatsApp requests and optional Resend transactional email delivery.",
-      "Custom SVG mask restoration of the clinic's historical crest and dual Next.js + Cloudflare Workers deployment configuration.",
-    ],
-    metrics: [
-      { label: "Rate Limiter Window", value: "5 req / 15 min" },
-      { label: "Delivery Guarantee", value: "UUID Idempotent" },
-      { label: "Database PII Stored", value: "Zero (Stateless)" },
-      { label: "Security Test Suite", value: "100% Passing" },
-    ],
-    techStack: ["TypeScript", "Next.js", "React", "Cloudflare Workers", "Node Test Runner"],
-    repoUrl: "https://github.com/Saivi-9/oluwarotimi-specialist-clinic",
-  },
-  {
-    id: "smart-student-planner",
-    title: "Smart Student Planner",
-    category: "Full-Stack Web",
-    domainBadge: "WEB APP / FLASK & SQLALCHEMY 2.X",
-    summary:
-      "Productivity-focused academic planner built with Flask and SQLite for managing assignments, 3-day upcoming deadline alerts, credit-weighted GPA calculation, and live task statistics.",
-    problemStatement:
-      "Students juggle coursework across multiple courses without an integrated view tying daily task completion directly to credit-weighted GPA trajectories.",
-    architectureHighlights: [
-      "Authenticated multi-user Flask + Flask-Login + SQLAlchemy 2.x application backed by SQLite.",
-      "Credit-weighted 4.0-scale GPA engine (`A+` through `F`) and priority-coded (`High`, `Medium`, `Low`) deadline tracker.",
-      "REST JSON telemetry endpoints (`/api/health`, `/api/stats`, `/calendar-events`) verified with automated in-memory SQLite pytest suites.",
-    ],
-    metrics: [
-      { label: "GPA Precision", value: "Credit-Weighted 4.0" },
-      { label: "Alert Horizon", value: "72-Hour Rolling" },
-      { label: "REST Endpoints", value: "/api/stats & /calendar" },
-      { label: "CI Pipeline", value: "GitHub Actions Pytest" },
-    ],
-    techStack: ["Python", "Flask", "SQLAlchemy", "SQLite", "Pytest", "HTML/CSS/JS"],
-    repoUrl: "https://github.com/Saivi-9/smart-student-planner",
-  },
-  {
-    id: "agrispray-management-system",
-    title: "AgriSpray Management System",
-    category: "AI & ML",
-    domainBadge: "AGRI-TECH TELEMETRY / PYTHON",
-    summary:
-      "Intelligent agricultural drone pesticide management engine for scheduling spraying missions, computing tank refill stops, enforcing wind-drift safety holds, and analyzing fleet chemical usage.",
-    problemStatement:
-      "Aerial pesticide application above 22 km/h wind speeds causes hazardous off-target chemical drift, while inaccurate payload planning strands drones mid-field.",
-    architectureHighlights: [
-      "Precision dosage planner computing total chemical liters (`L/ha * hectares`), nozzle spray duration, and automated tank refill stops.",
-      "Automated meteorological safety cutoff (`HOLD_HIGH_WIND` above 22.0 km/h) and battery reserve lock (`HOLD_LOW_BATTERY` below 30%).",
-      "Fleet-wide telemetry aggregator tracking total hectares treated, chemical volume dispensed, and mission readiness.",
-    ],
-    metrics: [
-      { label: "Wind Safety Cutoff", value: "≤ 22.0 km/h" },
-      { label: "Battery Reserve Hold", value: "≥ 30% Charge" },
-      { label: "Refill Calculation", value: "Automated Payload" },
-      { label: "Test Coverage", value: "Pytest CI" },
-    ],
-    techStack: ["Python", "Dataclasses", "Telemetry Analytics", "Pytest", "GitHub Actions"],
-    repoUrl: "https://github.com/Saivi-9/agrispray-management-system",
-  },
-];
-
 export default function Portfolio() {
   const [scrolled, setScrolled] = useState(false);
-  const [activeCategory, setActiveCategory] = useState<"All" | "AI & ML" | "C++ Systems" | "Full-Stack Web">("All");
+  const [activeCategory, setActiveCategory] = useState<ProjectFilterCategory>("All");
+  const [searchQuery, setSearchQuery] = useState("");
   const [selectedProject, setSelectedProject] = useState<ProjectCaseStudy>(FLAGSHIP_PROJECTS[0]);
   const [form, setForm] = useState({ name: "", email: "", message: "" });
   const [submitted, setSubmitted] = useState(false);
@@ -250,8 +107,9 @@ export default function Portfolio() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setFormError("");
-    if (!form.name.trim() || !form.email.trim() || !form.message.trim()) {
-      setFormError("All fields are required.");
+    const validationError = validateContactInput(form);
+    if (validationError) {
+      setFormError(validationError);
       return;
     }
     try {
@@ -277,18 +135,8 @@ export default function Portfolio() {
     }
   };
 
-  const filteredProjects =
-    activeCategory === "All"
-      ? FLAGSHIP_PROJECTS
-      : FLAGSHIP_PROJECTS.filter((p) => p.category === activeCategory);
-
-  const categoryCounts = FLAGSHIP_PROJECTS.reduce<Record<string, number>>(
-    (acc, project) => {
-      acc[project.category] = (acc[project.category] ?? 0) + 1;
-      return acc;
-    },
-    { All: FLAGSHIP_PROJECTS.length },
-  );
+  const filteredProjects = filterFlagshipProjects(FLAGSHIP_PROJECTS, activeCategory, searchQuery);
+  const categoryCounts = computeCategoryCounts(FLAGSHIP_PROJECTS);
 
   const dialogProjects = filteredProjects.length > 0 ? filteredProjects : FLAGSHIP_PROJECTS;
   const selectedDialogIndex = Math.max(
@@ -297,7 +145,7 @@ export default function Portfolio() {
   );
 
   const stepSelectedProject = (direction: -1 | 1) => {
-    const nextIndex = (selectedDialogIndex + direction + dialogProjects.length) % dialogProjects.length;
+    const nextIndex = stepProjectIndex(selectedDialogIndex, direction, dialogProjects.length);
     setSelectedProject(dialogProjects[nextIndex]);
   };
 
@@ -552,27 +400,72 @@ export default function Portfolio() {
               <span className="text-primary font-mono text-xl">03.</span> Flagship Case Studies
             </motion.h2>
 
-            {/* Category Filter Pills */}
-            <div className="flex flex-wrap gap-2">
-              {(["All", "AI & ML", "C++ Systems", "Full-Stack Web"] as const).map((cat) => (
-                <button
-                  key={cat}
-                  type="button"
-                  aria-pressed={activeCategory === cat}
-                  onClick={() => setActiveCategory(cat)}
-                  className={`px-4 py-2 font-mono text-xs uppercase tracking-wider border transition-all cursor-pointer ${
-                    activeCategory === cat
-                      ? "bg-primary text-primary-foreground border-primary font-bold"
-                      : "bg-card text-muted-foreground border-border hover:border-primary/50 hover:text-foreground"
-                  }`}
-                >
-                  {cat} ({categoryCounts[cat] ?? 0})
-                </button>
-              ))}
+            {/* Category Filter Pills & Search */}
+            <div className="flex flex-col sm:flex-row sm:items-center gap-3">
+              <div className="relative">
+                <Search
+                  size={14}
+                  aria-hidden="true"
+                  className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none"
+                />
+                <input
+                  type="search"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Filter by tech or keyword..."
+                  aria-label="Filter projects by technology or keyword"
+                  className="w-full sm:w-56 bg-card border border-border pl-8 pr-8 py-2 font-mono text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary transition-colors"
+                />
+                {searchQuery && (
+                  <button
+                    type="button"
+                    onClick={() => setSearchQuery("")}
+                    aria-label="Clear project filter"
+                    className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-primary cursor-pointer"
+                  >
+                    <X size={14} />
+                  </button>
+                )}
+              </div>
+
+              <div className="flex flex-wrap gap-2">
+                {PROJECT_FILTER_CATEGORIES.map((cat) => (
+                  <button
+                    key={cat}
+                    type="button"
+                    aria-pressed={activeCategory === cat}
+                    onClick={() => setActiveCategory(cat)}
+                    className={`px-4 py-2 font-mono text-xs uppercase tracking-wider border transition-all cursor-pointer ${
+                      activeCategory === cat
+                        ? "bg-primary text-primary-foreground border-primary font-bold"
+                        : "bg-card text-muted-foreground border-border hover:border-primary/50 hover:text-foreground"
+                    }`}
+                  >
+                    {cat} ({categoryCounts[cat] ?? 0})
+                  </button>
+                ))}
+              </div>
             </div>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+          {filteredProjects.length === 0 ? (
+            <div className="bg-card border border-border p-10 text-center space-y-4">
+              <p className="font-mono text-sm text-muted-foreground">
+                No flagship case studies matched "{searchQuery.trim()}" in {activeCategory}.
+              </p>
+              <button
+                type="button"
+                onClick={() => {
+                  setActiveCategory("All");
+                  setSearchQuery("");
+                }}
+                className="px-5 py-2.5 border border-primary text-primary font-mono text-xs uppercase tracking-wider hover:bg-primary hover:text-primary-foreground transition-colors cursor-pointer"
+              >
+                Reset Filters
+              </button>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
             {filteredProjects.map((project, i) => (
               <motion.div
                 key={project.id}
@@ -641,6 +534,7 @@ export default function Portfolio() {
               </motion.div>
             ))}
           </div>
+          )}
         </div>
       </section>
 
@@ -896,8 +790,14 @@ export default function Portfolio() {
             <motion.form variants={fadeIn} onSubmit={handleSubmit} className="space-y-6 mb-16">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div className="space-y-2">
-                  <label className="font-mono text-xs text-muted-foreground uppercase tracking-widest">Name</label>
+                  <label
+                    htmlFor="contact-name"
+                    className="font-mono text-xs text-muted-foreground uppercase tracking-widest"
+                  >
+                    Name
+                  </label>
                   <input
+                    id="contact-name"
                     type="text"
                     value={form.name}
                     onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
@@ -907,8 +807,14 @@ export default function Portfolio() {
                   />
                 </div>
                 <div className="space-y-2">
-                  <label className="font-mono text-xs text-muted-foreground uppercase tracking-widest">Email</label>
+                  <label
+                    htmlFor="contact-email"
+                    className="font-mono text-xs text-muted-foreground uppercase tracking-widest"
+                  >
+                    Email
+                  </label>
                   <input
+                    id="contact-email"
                     type="email"
                     value={form.email}
                     onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))}
@@ -919,8 +825,14 @@ export default function Portfolio() {
                 </div>
               </div>
               <div className="space-y-2">
-                <label className="font-mono text-xs text-muted-foreground uppercase tracking-widest">Message</label>
+                <label
+                  htmlFor="contact-message"
+                  className="font-mono text-xs text-muted-foreground uppercase tracking-widest"
+                >
+                  Message
+                </label>
                 <textarea
+                  id="contact-message"
                   rows={5}
                   value={form.message}
                   onChange={(e) => setForm((f) => ({ ...f, message: e.target.value }))}
@@ -931,14 +843,17 @@ export default function Portfolio() {
               </div>
 
               {formError && (
-                <div className="flex items-center gap-2 text-destructive text-sm font-mono">
+                <div role="alert" className="flex items-center gap-2 text-destructive text-sm font-mono">
                   <AlertCircle size={14} />
                   {formError}
                 </div>
               )}
 
               {submitted ? (
-                <div className="flex items-center gap-3 text-primary font-mono text-sm border border-primary/30 bg-primary/5 px-6 py-4">
+                <div
+                  role="status"
+                  className="flex items-center gap-3 text-primary font-mono text-sm border border-primary/30 bg-primary/5 px-6 py-4"
+                >
                   <CheckCircle size={18} />
                   Message recorded! I'll get back to you soon.
                 </div>
