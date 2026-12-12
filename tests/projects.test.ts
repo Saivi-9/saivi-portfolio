@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {
   FLAGSHIP_PROJECTS,
   PROJECT_FILTER_CATEGORIES,
+  collectTechStackIndex,
   computeCategoryCounts,
   filterFlagshipProjects,
   stepProjectIndex,
@@ -62,4 +63,13 @@ test("validateContactInput enforces required fields and email format", () => {
     validateContactInput({ name: "Ola", email: "saivitimm8@gmail.com", message: "Hello!" }),
     null,
   );
+});
+
+test("collectTechStackIndex returns sorted unique technologies across projects", () => {
+  const tech = collectTechStackIndex(FLAGSHIP_PROJECTS);
+  assert.ok(tech.includes("Python"));
+  assert.ok(tech.includes("C++20"));
+  assert.ok(tech.includes("TypeScript"));
+  assert.equal(tech.length, new Set(tech).size);
+  assert.deepEqual(tech, [...tech].sort((a, b) => a.localeCompare(b)));
 });
