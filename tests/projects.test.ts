@@ -6,6 +6,7 @@ import {
   collectTechStackIndex,
   computeCategoryCounts,
   filterFlagshipProjects,
+  findFlagshipProjectById,
   stepProjectIndex,
   validateContactInput,
 } from "../src/data/projects.ts";
@@ -72,4 +73,11 @@ test("collectTechStackIndex returns sorted unique technologies across projects",
   assert.ok(tech.includes("TypeScript"));
   assert.equal(tech.length, new Set(tech).size);
   assert.deepEqual(tech, [...tech].sort((a, b) => a.localeCompare(b)));
+});
+
+test("findFlagshipProjectById matches case-insensitively and returns undefined when absent", () => {
+  const found = findFlagshipProjectById(FLAGSHIP_PROJECTS, "  CORTEX-CPP ");
+  assert.equal(found?.id, "cortex-cpp");
+  assert.equal(findFlagshipProjectById(FLAGSHIP_PROJECTS, ""), undefined);
+  assert.equal(findFlagshipProjectById(FLAGSHIP_PROJECTS, "non-existent"), undefined);
 });
