@@ -5,6 +5,7 @@ import {
   PROJECT_FILTER_CATEGORIES,
   collectTechStackIndex,
   computeCategoryCounts,
+  computeTechStackCounts,
   filterFlagshipProjects,
   findFlagshipProjectById,
   stepProjectIndex,
@@ -80,4 +81,11 @@ test("findFlagshipProjectById matches case-insensitively and returns undefined w
   assert.equal(found?.id, "cortex-cpp");
   assert.equal(findFlagshipProjectById(FLAGSHIP_PROJECTS, ""), undefined);
   assert.equal(findFlagshipProjectById(FLAGSHIP_PROJECTS, "non-existent"), undefined);
+});
+
+test("computeTechStackCounts tallies technology occurrences across all flagship projects", () => {
+  const counts = computeTechStackCounts(FLAGSHIP_PROJECTS);
+  assert.equal(counts.Python, 4);
+  assert.equal(counts["C++20"], 1);
+  assert.equal(counts.TypeScript, 3);
 });
