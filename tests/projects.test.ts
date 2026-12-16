@@ -6,6 +6,7 @@ import {
   collectTechStackIndex,
   computeCategoryCounts,
   computeTechStackCounts,
+  extractProjectApiEndpoints,
   filterFlagshipProjects,
   findFlagshipProjectById,
   stepProjectIndex,
@@ -88,4 +89,22 @@ test("computeTechStackCounts tallies technology occurrences across all flagship 
   assert.equal(counts.Python, 4);
   assert.equal(counts["C++20"], 1);
   assert.equal(counts.TypeScript, 3);
+});
+
+test("extractProjectApiEndpoints extracts synced REST endpoints without duplicates", () => {
+  const deepHealth = findFlagshipProjectById(FLAGSHIP_PROJECTS, "deep-health-ai");
+  const studentPredictor = findFlagshipProjectById(
+    FLAGSHIP_PROJECTS,
+    "student-performance-predictor",
+  );
+  const planner = findFlagshipProjectById(FLAGSHIP_PROJECTS, "smart-student-planner");
+
+  assert.ok(deepHealth && studentPredictor && planner);
+  assert.ok(extractProjectApiEndpoints(deepHealth).includes("/v1/clinical/microvascular-resistance"));
+  assert.ok(
+    extractProjectApiEndpoints(studentPredictor).includes(
+      "/v1/predict/extracurricular-wellness-balance",
+    ),
+  );
+  assert.ok(extractProjectApiEndpoints(planner).includes("/api/academic/readiness-scorecard"));
 });
