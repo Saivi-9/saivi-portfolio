@@ -9,6 +9,7 @@ import {
   extractProjectApiEndpoints,
   filterFlagshipProjects,
   findFlagshipProjectById,
+  findProjectsByTech,
   stepProjectIndex,
   validateContactInput,
 } from "../src/data/projects.ts";
@@ -102,9 +103,28 @@ test("extractProjectApiEndpoints extracts synced REST endpoints without duplicat
   assert.ok(deepHealth && studentPredictor && planner);
   assert.ok(extractProjectApiEndpoints(deepHealth).includes("/v1/clinical/microvascular-resistance"));
   assert.ok(
+    extractProjectApiEndpoints(deepHealth).includes("/v1/clinical/myocardial-oxygen-efficiency"),
+  );
+  assert.ok(
     extractProjectApiEndpoints(studentPredictor).includes(
       "/v1/predict/extracurricular-wellness-balance",
     ),
   );
+  assert.ok(
+    extractProjectApiEndpoints(studentPredictor).includes(
+      "/v1/predict/support-ecosystem-readiness",
+    ),
+  );
   assert.ok(extractProjectApiEndpoints(planner).includes("/api/academic/readiness-scorecard"));
+  assert.ok(extractProjectApiEndpoints(planner).includes("/api/tasks/study-allocation-plan"));
+});
+
+test("findProjectsByTech matches exact technology names case-insensitively", () => {
+  const fastapiProjects = findProjectsByTech(FLAGSHIP_PROJECTS, "  fastapi ");
+  assert.deepEqual(
+    fastapiProjects.map((project) => project.id),
+    ["deep-health-ai", "student-performance-predictor"],
+  );
+  assert.deepEqual(findProjectsByTech(FLAGSHIP_PROJECTS, ""), []);
+  assert.deepEqual(findProjectsByTech(FLAGSHIP_PROJECTS, "Rust"), []);
 });
