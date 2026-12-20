@@ -10,6 +10,7 @@ import {
   filterFlagshipProjects,
   findFlagshipProjectById,
   findProjectsByTech,
+  groupFlagshipProjectsByCategory,
   stepProjectIndex,
   validateContactInput,
 } from "../src/data/projects.ts";
@@ -106,6 +107,9 @@ test("extractProjectApiEndpoints extracts synced REST endpoints without duplicat
     extractProjectApiEndpoints(deepHealth).includes("/v1/clinical/myocardial-oxygen-efficiency"),
   );
   assert.ok(
+    extractProjectApiEndpoints(deepHealth).includes("/v1/clinical/coronary-collateral-reserve"),
+  );
+  assert.ok(
     extractProjectApiEndpoints(studentPredictor).includes(
       "/v1/predict/extracurricular-wellness-balance",
     ),
@@ -115,8 +119,12 @@ test("extractProjectApiEndpoints extracts synced REST endpoints without duplicat
       "/v1/predict/support-ecosystem-readiness",
     ),
   );
+  assert.ok(
+    extractProjectApiEndpoints(studentPredictor).includes("/v1/predict/stress-burnout-risk"),
+  );
   assert.ok(extractProjectApiEndpoints(planner).includes("/api/academic/readiness-scorecard"));
   assert.ok(extractProjectApiEndpoints(planner).includes("/api/tasks/study-allocation-plan"));
+  assert.ok(extractProjectApiEndpoints(planner).includes("/api/tasks/deadline-congestion"));
 });
 
 test("findProjectsByTech matches exact technology names case-insensitively", () => {
@@ -127,4 +135,15 @@ test("findProjectsByTech matches exact technology names case-insensitively", () 
   );
   assert.deepEqual(findProjectsByTech(FLAGSHIP_PROJECTS, ""), []);
   assert.deepEqual(findProjectsByTech(FLAGSHIP_PROJECTS, "Rust"), []);
+});
+
+test("groupFlagshipProjectsByCategory partitions projects cleanly across all categories", () => {
+  const grouped = groupFlagshipProjectsByCategory(FLAGSHIP_PROJECTS);
+  assert.equal(grouped["AI & ML"].length, 3);
+  assert.equal(grouped["C++ Systems"].length, 1);
+  assert.equal(grouped["Full-Stack Web"].length, 2);
+  assert.deepEqual(
+    grouped["C++ Systems"].map((project) => project.id),
+    ["cortex-cpp"],
+  );
 });
