@@ -12,6 +12,7 @@ import {
   findProjectsByTech,
   groupFlagshipProjectsByCategory,
   stepProjectIndex,
+  summarizePortfolioApiCoverage,
   validateContactInput,
 } from "../src/data/projects.ts";
 
@@ -110,6 +111,9 @@ test("extractProjectApiEndpoints extracts synced REST endpoints without duplicat
     extractProjectApiEndpoints(deepHealth).includes("/v1/clinical/coronary-collateral-reserve"),
   );
   assert.ok(
+    extractProjectApiEndpoints(deepHealth).includes("/v1/clinical/baroreflex-sensitivity"),
+  );
+  assert.ok(
     extractProjectApiEndpoints(studentPredictor).includes(
       "/v1/predict/extracurricular-wellness-balance",
     ),
@@ -122,9 +126,15 @@ test("extractProjectApiEndpoints extracts synced REST endpoints without duplicat
   assert.ok(
     extractProjectApiEndpoints(studentPredictor).includes("/v1/predict/stress-burnout-risk"),
   );
+  assert.ok(
+    extractProjectApiEndpoints(studentPredictor).includes(
+      "/v1/predict/assignment-pacing-discipline",
+    ),
+  );
   assert.ok(extractProjectApiEndpoints(planner).includes("/api/academic/readiness-scorecard"));
   assert.ok(extractProjectApiEndpoints(planner).includes("/api/tasks/study-allocation-plan"));
   assert.ok(extractProjectApiEndpoints(planner).includes("/api/tasks/deadline-congestion"));
+  assert.ok(extractProjectApiEndpoints(planner).includes("/api/grades/safety-buffer"));
 });
 
 test("findProjectsByTech matches exact technology names case-insensitively", () => {
@@ -145,5 +155,20 @@ test("groupFlagshipProjectsByCategory partitions projects cleanly across all cat
   assert.deepEqual(
     grouped["C++ Systems"].map((project) => project.id),
     ["cortex-cpp"],
+  );
+});
+
+test("summarizePortfolioApiCoverage aggregates endpoint totals across projects", () => {
+  const summary = summarizePortfolioApiCoverage(FLAGSHIP_PROJECTS);
+  assert.equal(summary.projectsWithEndpoints, 3);
+  assert.equal(
+    summary.totalEndpoints,
+    Object.values(summary.endpointsByProject).reduce((acc, list) => acc + list.length, 0),
+  );
+  assert.ok(
+    summary.endpointsByProject["deep-health-ai"]?.includes("/v1/clinical/baroreflex-sensitivity"),
+  );
+  assert.ok(
+    summary.endpointsByProject["smart-student-planner"]?.includes("/api/grades/safety-buffer"),
   );
 });
