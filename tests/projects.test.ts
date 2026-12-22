@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
+  ADDITIONAL_PROJECTS,
   FLAGSHIP_PROJECTS,
   PROJECT_FILTER_CATEGORIES,
   collectTechStackIndex,
@@ -20,9 +21,10 @@ import {
 test("computeCategoryCounts tallies all flagship categories accurately", () => {
   const counts = computeCategoryCounts(FLAGSHIP_PROJECTS);
   assert.equal(counts.All, FLAGSHIP_PROJECTS.length);
-  assert.equal(counts["AI & ML"], 3);
-  assert.equal(counts["C++ Systems"], 1);
-  assert.equal(counts["Full-Stack Web"], 2);
+  assert.equal(counts.All, 10);
+  assert.equal(counts["AI & ML"], 4);
+  assert.equal(counts["C++ Systems"], 2);
+  assert.equal(counts["Full-Stack Web"], 4);
   assert.equal(
     counts["AI & ML"] + counts["C++ Systems"] + counts["Full-Stack Web"],
     counts.All,
@@ -31,12 +33,32 @@ test("computeCategoryCounts tallies all flagship categories accurately", () => {
 });
 
 test("filterFlagshipProjects filters by category, keyword, and tech stack", () => {
-  assert.equal(filterFlagshipProjects(FLAGSHIP_PROJECTS, "All").length, 6);
+  assert.equal(filterFlagshipProjects(FLAGSHIP_PROJECTS, "All").length, 10);
 
   const pytorchMatches = filterFlagshipProjects(FLAGSHIP_PROJECTS, "All", "  pytorch ");
   assert.deepEqual(
     pytorchMatches.map((p) => p.id),
     ["deep-health-ai"],
+  );
+
+  assert.deepEqual(
+    filterFlagshipProjects(FLAGSHIP_PROJECTS, "C++ Systems", "Gorgon").map((p) => p.id),
+    ["moire-lab"],
+  );
+
+  assert.deepEqual(
+    filterFlagshipProjects(FLAGSHIP_PROJECTS, "AI & ML", "PTB-XL").map((p) => p.id),
+    ["cordaiq"],
+  );
+
+  assert.deepEqual(
+    filterFlagshipProjects(FLAGSHIP_PROJECTS, "Full-Stack Web", "Drizzle").map((p) => p.id),
+    ["cysocial"],
+  );
+
+  assert.deepEqual(
+    filterFlagshipProjects(FLAGSHIP_PROJECTS, "Full-Stack Web", "KKTC").map((p) => p.id),
+    ["drive-kktc"],
   );
 
   const webPythonMatches = filterFlagshipProjects(FLAGSHIP_PROJECTS, "Full-Stack Web", "Flask");
@@ -90,9 +112,11 @@ test("findFlagshipProjectById matches case-insensitively and returns undefined w
 
 test("computeTechStackCounts tallies technology occurrences across all flagship projects", () => {
   const counts = computeTechStackCounts(FLAGSHIP_PROJECTS);
-  assert.equal(counts.Python, 4);
+  assert.equal(counts.Python, 5);
+  assert.equal(counts.TypeScript, 5);
   assert.equal(counts["C++20"], 1);
-  assert.equal(counts.TypeScript, 3);
+  assert.equal(counts["C++17"], 1);
+  assert.equal(counts.CMake, 2);
 });
 
 test("extractProjectApiEndpoints extracts synced REST endpoints without duplicates", () => {
@@ -102,8 +126,10 @@ test("extractProjectApiEndpoints extracts synced REST endpoints without duplicat
     "student-performance-predictor",
   );
   const planner = findFlagshipProjectById(FLAGSHIP_PROJECTS, "smart-student-planner");
+  const cortex = findFlagshipProjectById(FLAGSHIP_PROJECTS, "cortex-cpp");
+  const cysocial = findFlagshipProjectById(FLAGSHIP_PROJECTS, "cysocial");
 
-  assert.ok(deepHealth && studentPredictor && planner);
+  assert.ok(deepHealth && studentPredictor && planner && cortex && cysocial);
   assert.ok(extractProjectApiEndpoints(deepHealth).includes("/v1/clinical/microvascular-resistance"));
   assert.ok(
     extractProjectApiEndpoints(deepHealth).includes("/v1/clinical/myocardial-oxygen-efficiency"),
@@ -145,6 +171,10 @@ test("extractProjectApiEndpoints extracts synced REST endpoints without duplicat
   assert.ok(extractProjectApiEndpoints(planner).includes("/api/tasks/deadline-congestion"));
   assert.ok(extractProjectApiEndpoints(planner).includes("/api/grades/safety-buffer"));
   assert.ok(extractProjectApiEndpoints(planner).includes("/api/grades/honors-eligibility"));
+  assert.ok(
+    extractProjectApiEndpoints(cortex).includes("/api/symbol-complexity-distribution"),
+  );
+  assert.ok(extractProjectApiEndpoints(cysocial).includes("/api/packages/bundle"));
 });
 
 test("findProjectsByTech matches exact technology names case-insensitively", () => {
@@ -159,18 +189,18 @@ test("findProjectsByTech matches exact technology names case-insensitively", () 
 
 test("groupFlagshipProjectsByCategory partitions projects cleanly across all categories", () => {
   const grouped = groupFlagshipProjectsByCategory(FLAGSHIP_PROJECTS);
-  assert.equal(grouped["AI & ML"].length, 3);
-  assert.equal(grouped["C++ Systems"].length, 1);
-  assert.equal(grouped["Full-Stack Web"].length, 2);
+  assert.equal(grouped["AI & ML"].length, 4);
+  assert.equal(grouped["C++ Systems"].length, 2);
+  assert.equal(grouped["Full-Stack Web"].length, 4);
   assert.deepEqual(
     grouped["C++ Systems"].map((project) => project.id),
-    ["cortex-cpp"],
+    ["moire-lab", "cortex-cpp"],
   );
 });
 
 test("summarizePortfolioApiCoverage aggregates endpoint totals across projects", () => {
   const summary = summarizePortfolioApiCoverage(FLAGSHIP_PROJECTS);
-  assert.equal(summary.projectsWithEndpoints, 3);
+  assert.equal(summary.projectsWithEndpoints, 5);
   assert.equal(
     summary.totalEndpoints,
     Object.values(summary.endpointsByProject).reduce((acc, list) => acc + list.length, 0),
@@ -184,8 +214,40 @@ test("summarizePortfolioApiCoverage aggregates endpoint totals across projects",
     ),
   );
   assert.ok(
+    summary.endpointsByProject["cortex-cpp"]?.includes("/api/symbol-complexity-distribution"),
+  );
+  assert.ok(summary.endpointsByProject["cysocial"]?.includes("/api/packages/bundle"));
+  assert.ok(
     summary.endpointsByProject["smart-student-planner"]?.includes("/api/grades/honors-eligibility"),
   );
+});
+
+test("flagship project visibility and repository URLs are consistent", () => {
+  for (const project of FLAGSHIP_PROJECTS) {
+    if (project.visibility === "public") {
+      assert.ok(
+        project.repoUrl?.startsWith("https://github.com/Saivi-9/"),
+        `Public project ${project.id} must have a valid GitHub repoUrl`,
+      );
+    } else {
+      assert.ok(project.statusBadge, `Private project ${project.id} must have a statusBadge`);
+      assert.equal(project.repoUrl, undefined, `Private project ${project.id} must omit repoUrl`);
+    }
+  }
+});
+
+test("additional projects are unique, disjoint from flagships, and well-formed", () => {
+  const flagshipIds = new Set(FLAGSHIP_PROJECTS.map((project) => project.id));
+  const seenAdditionalIds = new Set<string>();
+
+  assert.ok(ADDITIONAL_PROJECTS.length >= 4);
+  for (const repo of ADDITIONAL_PROJECTS) {
+    assert.ok(!flagshipIds.has(repo.id), `Duplicate id with flagship projects: ${repo.id}`);
+    assert.ok(!seenAdditionalIds.has(repo.id), `Duplicate additional project id: ${repo.id}`);
+    seenAdditionalIds.add(repo.id);
+    assert.ok(repo.techStack.length > 0, `Project ${repo.id} must list at least one technology`);
+    assert.ok(repo.repoUrl.startsWith("https://github.com/Saivi-9/"));
+  }
 });
 
 test("findRelatedProjects ranks related case studies by shared tech stack and category", () => {

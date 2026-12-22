@@ -1,5 +1,6 @@
 export type ProjectCategory = "AI & ML" | "C++ Systems" | "Full-Stack Web";
 export type ProjectFilterCategory = "All" | ProjectCategory;
+export type ProjectVisibility = "public" | "private";
 
 export const PROJECT_FILTER_CATEGORIES: readonly ProjectFilterCategory[] = [
   "All",
@@ -13,10 +14,20 @@ export interface ProjectCaseStudy {
   title: string;
   category: ProjectCategory;
   domainBadge: string;
+  visibility: ProjectVisibility;
+  statusBadge?: string;
   summary: string;
   problemStatement: string;
   architectureHighlights: string[];
   metrics: Array<{ label: string; value: string }>;
+  techStack: string[];
+  repoUrl?: string;
+}
+
+export interface AdditionalProject {
+  id: string;
+  title: string;
+  summary: string;
   techStack: string[];
   repoUrl: string;
 }
@@ -27,6 +38,7 @@ export const FLAGSHIP_PROJECTS: ProjectCaseStudy[] = [
     title: "Deep Health AI v2.0",
     category: "AI & ML",
     domainBadge: "CLINICAL AI / PYTORCH & REACT PACS",
+    visibility: "public",
     summary:
       "Enterprise multi-modal clinical decision support suite across Thoracic Radiology (Grad-CAM CNNs), 1D ECG Electrophysiology (Autoencoder & ResNet1D), 20-Biomarker Cardiology EHR Triage, and a real-time PACS Workstation.",
     problemStatement:
@@ -47,10 +59,36 @@ export const FLAGSHIP_PROJECTS: ProjectCaseStudy[] = [
     repoUrl: "https://github.com/Saivi-9/deep-health-ai",
   },
   {
+    id: "cordaiq",
+    title: "CordaIQ",
+    category: "AI & ML",
+    domainBadge: "CAPSTONE / RELIABILITY-AWARE CLINICAL AI",
+    visibility: "private",
+    statusBadge: "Capstone · Private",
+    summary:
+      "Individual final-year Software Engineering capstone at European University of Lefke: a reliability-aware AI platform for multi-label 12-lead ECG analysis and medical report consistency verification.",
+    problemStatement:
+      "Automated ECG models often produce overconfident predictions without signal-quality gating, patient-disjoint evaluation, or consistency checks against written clinical reports.",
+    architectureHighlights: [
+      "Modular 6-stage Python 3.11 + uv architecture separating ECG signal loading/filtering, signal-quality assessment, multi-label ML classification, uncertainty calibration/abstention, report extraction/consistency verification, and safety-bounded explanations.",
+      "Reproducible PTB-XL v1.0.3 exploratory data analysis enforcing multi-label formulation and strict patient-level train/validation/test split disjointness (ADR-0002).",
+      "Web-framework-independent core ECG and research pipeline (ADR-0003) designed for clean FastAPI and React/TypeScript integration.",
+      "Strict educational decision-support safety invariants (ADR-0004): calibrated abstention with no autonomous diagnoses or model-derived urgency labels, verified with pytest, ruff, and mypy.",
+    ],
+    metrics: [
+      { label: "Program", value: "Final-Year Capstone" },
+      { label: "Dataset Target", value: "PTB-XL v1.0.3" },
+      { label: "Core Modules", value: "6 Decoupled Stages" },
+      { label: "Safety Posture", value: "Calibrated Abstention" },
+    ],
+    techStack: ["Python", "uv", "Pytest", "Mypy", "Ruff", "Calibrated ML", "PTB-XL"],
+  },
+  {
     id: "student-performance-predictor",
     title: "Student Performance Predictor v2.0",
     category: "AI & ML",
     domainBadge: "ML STUDIO / SCIKIT-LEARN & LIGHTGBM",
+    visibility: "public",
     summary:
       "20,000-row academic performance forecasting studio featuring 28 engineered behavioral features, a 9-model cross-validation tournament, per-student feature attribution, and a What-If sensitivity simulator.",
     problemStatement:
@@ -70,10 +108,37 @@ export const FLAGSHIP_PROJECTS: ProjectCaseStudy[] = [
     repoUrl: "https://github.com/Saivi-9/student-performance-predictor",
   },
   {
+    id: "moire-lab",
+    title: "Moiré Lab",
+    category: "C++ Systems",
+    domainBadge: "COMPUTER GRAPHICS / C++17 & GORGON 4.2",
+    visibility: "public",
+    summary:
+      "Interactive C++17 computer graphics visualizer built with the Gorgon 4.2 SDK exploring optical Moiré interference, 2D inverse affine transforms, digital Nyquist aliasing, and 1× point vs. 4×4 SSAA comparison.",
+    problemStatement:
+      "Static diagrams make it difficult to observe how continuous geometric patterns, spatial sampling resolutions, Nyquist frequency limits, and supersampled anti-aliasing interact in real time.",
+    architectureHighlights: [
+      "Analytic continuous world-space ([-300, +300]) evaluation of parallel lines, square grids, and concentric circles mapped via 2D inverse affine transforms (translation, rotation, scaling).",
+      "Three optical interference blend modes (Optical Multiply, Distinct Color Layers, Difference/XOR) and 7 curated presets demonstrating small-angle Moiré, frequency beats, concentric rings, and Nyquist violations.",
+      "Live resolution switching across 6 discrete grids (600×600 down to 100×100) with real-time split-screen comparison of 1× center-point sampling against 4×4 Supersampled Anti-Aliasing (SSAA).",
+      "Real-time BeforeFrameEvent + Time::DeltaTime() animation loop (Rotate Overlay, Translate Drift, Scale Pulse), live Nyquist minimum-period and beat-wavelength telemetry, canvas drag, and PNG export.",
+    ],
+    metrics: [
+      { label: "Anti-Aliasing", value: "1× vs. 4×4 SSAA Split" },
+      { label: "Resolutions", value: "600×600 → 100×100" },
+      { label: "Demo Presets", value: "7 Curated Modes" },
+      { label: "Graphics SDK", value: "C++17 & Gorgon 4.2" },
+    ],
+    techStack: ["C++17", "Gorgon 4.2", "CMake", "Computer Graphics", "2D Affine Math", "SSAA"],
+    repoUrl: "https://github.com/Saivi-9/moire-pattern-project",
+  },
+  {
     id: "cortex-cpp",
     title: "CortexCPP v2.0",
     category: "C++ Systems",
     domainBadge: "NATIVE C++20 / SEMANTIC SEARCH & GRAPH",
+    visibility: "private",
+    statusBadge: "Private · In Progress",
     summary:
       "Zero-dependency native C++20 developer intelligence engine providing sub-millisecond hybrid BM25F + 128-D vector search, PageRank + Tarjan SCC dependency graphs, MinHash LSH clone detection, and an embedded WinSock2 Web Studio.",
     problemStatement:
@@ -81,8 +146,9 @@ export const FLAGSHIP_PROJECTS: ProjectCaseStudy[] = [
     architectureHighlights: [
       "Parallel `std::jthread` polyglot lexer & AST-lite symbol extractor computing McCabe Cyclomatic Complexity across 12+ languages.",
       "Hybrid Reciprocal Rank Fusion combining field-weighted BM25F with 128-D Signed Random Projection dense embeddings.",
-      "20-iteration PageRank architectural hub ranking and Tarjan's Strongly Connected Components ($O(V + E)$) circular dependency detector.",
+      "20-iteration PageRank architectural hub ranking and Tarjan's Strongly Connected Components (O(V + E)) circular dependency detector.",
       "64-hash MinHash LSH clone detection, FNV-1a checksummed binary snapshots (`CTXI`), and overlapped Win32 `ReadDirectoryChangesW` live file watching.",
+      "Embedded WinSock2 HTTP/1.1 Web Studio exposing analytics endpoints including `/api/file-size-distribution`, `/api/comment-density-distribution`, `/api/dependency-fanout-distribution`, and `/api/symbol-complexity-distribution`.",
     ],
     metrics: [
       { label: "Indexing Throughput", value: "908,810 tok/s" },
@@ -91,36 +157,85 @@ export const FLAGSHIP_PROJECTS: ProjectCaseStudy[] = [
       { label: "CTest Verification", value: "5/5 Suites" },
     ],
     techStack: ["C++20", "CMake", "Win32 API", "WinSock2", "HTML5 Canvas", "CTest"],
-    repoUrl: "https://github.com/Saivi-9/cortex-cpp",
   },
   {
     id: "oluwarotimi-specialist-clinic",
     title: "Oluwarotimi Specialist Clinic",
     category: "Full-Stack Web",
     domainBadge: "HEALTHCARE WEB / NEXT.JS & CLOUDFLARE",
+    visibility: "public",
     summary:
       "Production cardiology clinic and diagnostic centre platform featuring patient-friendly heart-health guidance, WhatsApp visit scheduling, and fail-closed idempotent appointment email delivery.",
     problemStatement:
       "Medical clinic websites need zero-PII-leakage appointment request delivery with strict protection against cross-origin spam, replay attacks, and provider outages.",
     architectureHighlights: [
       "Fail-closed appointment request handler enforcing strict Origin verification, honeypot fields, 15-minute per-client rate limiting, and UUIDv4 idempotency keys.",
-      "Dual-channel patient scheduling supporting instant structured WhatsApp requests and optional Resend transactional email delivery.",
-      "Custom SVG mask restoration of the clinic's historical crest and dual Next.js + Cloudflare Workers deployment configuration.",
+      "Dual-channel patient scheduling supporting instant structured WhatsApp requests, Nigerian E.164 phone normalization, redacted plain-text intake receipts, and optional Resend transactional email delivery.",
+      "Sunday consultation schedule advisory, clinic service triage detection, custom SVG crest restoration, and dual Next.js + Cloudflare Workers deployment configuration.",
     ],
     metrics: [
       { label: "Rate Limiter Window", value: "5 req / 15 min" },
       { label: "Delivery Guarantee", value: "UUID Idempotent" },
       { label: "Database PII Stored", value: "Zero (Stateless)" },
-      { label: "Security Test Suite", value: "100% Passing" },
+      { label: "Security Test Suite", value: "31/31 Passing" },
     ],
     techStack: ["TypeScript", "Next.js", "React", "Cloudflare Workers", "Node Test Runner"],
     repoUrl: "https://github.com/Saivi-9/oluwarotimi-specialist-clinic",
+  },
+  {
+    id: "cysocial",
+    title: "CySocial",
+    category: "Full-Stack Web",
+    domainBadge: "MONOREPO / MULTILINGUAL AGENCY PLATFORM",
+    visibility: "public",
+    summary:
+      "Full-stack pnpm workspace monorepo powering a Cyprus digital & social media agency platform with type-safe 4-language localization (TR/EN/RU/AR + RTL), OpenAPI 3.1 + Orval codegen, and Express 5 + Drizzle ORM.",
+    problemStatement:
+      "Multilingual regional agencies need synchronized RTL/LTR web experiences, contract-first API type safety, and transparent multi-tier pricing estimators without frontend-backend drift.",
+    architectureHighlights: [
+      "Type-safe 4-language (TR, EN, RU, AR) localization layer with full Arabic RTL layout support, accessible dialogs, and dark/light theme persistence.",
+      "Contract-first pnpm monorepo pairing OpenAPI 3.1 specifications with Orval-generated React Query hooks, Zod v4 validators, and Drizzle ORM + PostgreSQL persistence.",
+      "Express 5 agency & pricing API exposing `/api/healthz`, `/api/meta`, `/api/services`, `/api/packages`, `/api/packages/compare`, `/api/packages/recommend`, `/api/packages/upgrade`, and `/api/packages/bundle` verified by automated unit tests.",
+    ],
+    metrics: [
+      { label: "Localization", value: "4 Languages + RTL" },
+      { label: "API Contract", value: "OpenAPI 3.1 + Orval" },
+      { label: "Backend Stack", value: "Express 5 + Drizzle" },
+      { label: "Verification", value: "Node Test + TSC" },
+    ],
+    techStack: ["TypeScript", "React", "Express 5", "Zod", "Drizzle ORM", "PostgreSQL", "OpenAPI", "pnpm"],
+    repoUrl: "https://github.com/Saivi-9/CySocial",
+  },
+  {
+    id: "drive-kktc",
+    title: "Drive KKTC v2",
+    category: "Full-Stack Web",
+    domainBadge: "TRAVEL WEB / REACT & TYPESCRIPT MONOREPO",
+    visibility: "public",
+    summary:
+      "Responsive React + TypeScript scenic driving routes, coastal trails, and cultural heritage explorer for Northern Cyprus (KKTC) with an interactive route planner, day-bucket itineraries, and shareable URLs.",
+    problemStatement:
+      "Travelers exploring Northern Cyprus lack an integrated itinerary tool combining scenic coastal and mountain drives, historical landmarks, entry-fee ranges, and realistic multi-day pacing.",
+    architectureHighlights: [
+      "Curated Northern Cyprus coastal, mountain, and heritage catalog covering Karpaz Peninsula, Soli Ancient Theatre, Lefke Aqueducts, Sadrazamköy, and Besparmak mountain passes.",
+      "Interactive itinerary planner supporting shortlist reordering, entry-fee range estimation, multi-day bucket splitting, category coverage summaries, and drive-vs-walk active time breakdowns.",
+      "Stateless shareable itinerary links (?routes=...) with query hydration, copyable summaries, and automated Node unit tests with Vite production builds.",
+    ],
+    metrics: [
+      { label: "Region Focus", value: "Northern Cyprus (KKTC)" },
+      { label: "Planner Engine", value: "Multi-Day & Budgets" },
+      { label: "Link Sharing", value: "Query-Hydrated URLs" },
+      { label: "Verification", value: "15/15 Unit Tests" },
+    ],
+    techStack: ["TypeScript", "React", "Vite", "Tailwind CSS", "Node Test Runner"],
+    repoUrl: "https://github.com/Saivi-9/Drive-kktc2",
   },
   {
     id: "smart-student-planner",
     title: "Smart Student Planner",
     category: "Full-Stack Web",
     domainBadge: "WEB APP / FLASK & SQLALCHEMY 2.X",
+    visibility: "public",
     summary:
       "Productivity-focused academic planner built with Flask and SQLite for managing assignments, 3-day upcoming deadline alerts, credit-weighted GPA calculation, and live task statistics.",
     problemStatement:
@@ -144,23 +259,59 @@ export const FLAGSHIP_PROJECTS: ProjectCaseStudy[] = [
     title: "AgriSpray Management System",
     category: "AI & ML",
     domainBadge: "AGRI-TECH TELEMETRY / PYTHON",
+    visibility: "public",
     summary:
       "Intelligent agricultural drone pesticide management engine for scheduling spraying missions, computing tank refill stops, enforcing wind-drift safety holds, and analyzing fleet chemical usage.",
     problemStatement:
       "Aerial pesticide application above 22 km/h wind speeds causes hazardous off-target chemical drift, while inaccurate payload planning strands drones mid-field.",
     architectureHighlights: [
       "Precision dosage planner computing total chemical liters (`L/ha * hectares`), nozzle spray duration, and automated tank refill stops.",
-      "Automated meteorological safety cutoff (`HOLD_HIGH_WIND` above 22.0 km/h) and battery reserve lock (`HOLD_LOW_BATTERY` below 30%).",
-      "Fleet-wide telemetry aggregator tracking total hectares treated, chemical volume dispensed, and mission readiness.",
+      "Automated meteorological and battery safety cutoffs (`HOLD_HIGH_WIND` above 22.0 km/h, `HOLD_THERMAL_EVAPORATION` above 35.0 °C or below 25% humidity, and `HOLD_LOW_BATTERY` below 30%).",
+      "Fleet-wide telemetry aggregator tracking total hectares treated, chemical volume dispensed, mission readiness, and battery endurance auditing (`mission_battery_endurance_audit`).",
     ],
     metrics: [
       { label: "Wind Safety Cutoff", value: "≤ 22.0 km/h" },
       { label: "Battery Reserve Hold", value: "≥ 30% Charge" },
       { label: "Refill Calculation", value: "Automated Payload" },
-      { label: "Test Coverage", value: "Pytest CI" },
+      { label: "Test Coverage", value: "22/22 Pytest CI" },
     ],
     techStack: ["Python", "Dataclasses", "Telemetry Analytics", "Pytest", "GitHub Actions"],
     repoUrl: "https://github.com/Saivi-9/agrispray-management-system",
+  },
+];
+
+export const ADDITIONAL_PROJECTS: readonly AdditionalProject[] = [
+  {
+    id: "doruk-media",
+    title: "Doruk Media",
+    summary:
+      "Responsive 4-language (TR / EN / RU / AR + RTL) digital agency website featuring modal focus trapping, inline accessible form feedback, reduced-motion CSS support, and persistent dark/light themes.",
+    techStack: ["HTML", "CSS", "JavaScript"],
+    repoUrl: "https://github.com/Saivi-9/Doruk-media",
+  },
+  {
+    id: "drive-kktc-classic",
+    title: "Drive KKTC (Classic)",
+    summary:
+      "Standalone React + TypeScript Northern Cyprus route explorer with Haversine leg distances, map bounds, geo-span badges, fuel cost estimation, and season filters.",
+    techStack: ["TypeScript", "React", "Vite"],
+    repoUrl: "https://github.com/Saivi-9/drive-kktc",
+  },
+  {
+    id: "python-for-ai",
+    title: "Python for AI",
+    summary:
+      "Machine learning activation and loss functions, SaaS/sales analytics helpers, and Pandas weather/sales telemetry pipelines backed by automated pytest CI.",
+    techStack: ["Python", "Pandas", "Pytest"],
+    repoUrl: "https://github.com/Saivi-9/python-for-ai",
+  },
+  {
+    id: "git-journey",
+    title: "Git Journey",
+    summary:
+      "Practical Git and GitHub engineering handbook documenting interactive rebasing, fixup autosquashing, updateRefs stacked branches, conflict stages, refspecs, and recovery workflows.",
+    techStack: ["Git", "Markdown"],
+    repoUrl: "https://github.com/Saivi-9/git-journey",
   },
 ];
 

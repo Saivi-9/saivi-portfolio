@@ -2,10 +2,12 @@ import React, { useState, useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 import { ParticleBackground } from "@/components/ParticleBackground";
 import {
+  ADDITIONAL_PROJECTS,
   FLAGSHIP_PROJECTS,
   PROJECT_FILTER_CATEGORIES,
   computeCategoryCounts,
   filterFlagshipProjects,
+  findRelatedProjects,
   stepProjectIndex,
   validateContactInput,
   type ProjectCaseStudy,
@@ -23,6 +25,7 @@ import {
   ChevronDown,
   ChevronLeft,
   ChevronRight,
+  Lock,
   Search,
   Send,
   CheckCircle,
@@ -138,11 +141,14 @@ export default function Portfolio() {
   const filteredProjects = filterFlagshipProjects(FLAGSHIP_PROJECTS, activeCategory, searchQuery);
   const categoryCounts = computeCategoryCounts(FLAGSHIP_PROJECTS);
 
-  const dialogProjects = filteredProjects.length > 0 ? filteredProjects : FLAGSHIP_PROJECTS;
+  const isSelectedInFiltered = filteredProjects.some((p) => p.id === selectedProject.id);
+  const dialogProjects =
+    filteredProjects.length > 0 && isSelectedInFiltered ? filteredProjects : FLAGSHIP_PROJECTS;
   const selectedDialogIndex = Math.max(
     0,
     dialogProjects.findIndex((p) => p.id === selectedProject.id),
   );
+  const relatedProjects = findRelatedProjects(FLAGSHIP_PROJECTS, selectedProject.id, 3);
 
   const stepSelectedProject = (direction: -1 | 1) => {
     const nextIndex = stepProjectIndex(selectedDialogIndex, direction, dialogProjects.length);
@@ -228,9 +234,9 @@ export default function Portfolio() {
             >
               <span className="hover:text-primary transition-colors cursor-default">Clinical AI & ML</span>
               <span className="text-muted-foreground">·</span>
-              <span className="hover:text-primary transition-colors cursor-default">Full-Stack Web</span>
+              <span className="hover:text-primary transition-colors cursor-default">Native C++ & Graphics</span>
               <span className="text-muted-foreground">·</span>
-              <span className="hover:text-primary transition-colors cursor-default">Native C++20</span>
+              <span className="hover:text-primary transition-colors cursor-default">Full-Stack Web</span>
               <span className="text-muted-foreground">·</span>
               <span className="hover:text-primary transition-colors cursor-default">Unity Games</span>
             </motion.div>
@@ -303,14 +309,17 @@ export default function Portfolio() {
               <p className="mt-6">
                 My recent work bridges{" "}
                 <span className="text-foreground font-medium">
-                  Clinical AI (PyTorch Grad-CAM & 1D ECG Autoencoders)
+                  reliability-aware Clinical AI (Deep Health AI &amp; CordaIQ)
                 </span>
                 ,{" "}
                 <span className="text-foreground font-medium">
-                  high-throughput C++20 code intelligence (BM25F + PageRank)
+                  native C++ systems &amp; computer graphics (CortexCPP &amp; Moiré Lab)
                 </span>
-                , and production full-stack applications with{" "}
-                <span className="text-foreground font-medium">React 19, Next.js, FastAPI, Flask, and Unity</span>.
+                , and production full-stack &amp; multilingual web platforms with{" "}
+                <span className="text-foreground font-medium">
+                  React 19, Next.js, FastAPI, Express 5, Flask, and Unity
+                </span>
+                .
               </p>
             </div>
           </motion.div>
@@ -335,7 +344,7 @@ export default function Portfolio() {
               { name: "Python (PyTorch, Scikit-Learn, LightGBM, NumPy)", level: 92, label: "Advanced" },
               { name: "TypeScript / React 19 / Next.js / Tailwind CSS", level: 85, label: "Advanced" },
               { name: "Backend APIs (FastAPI, Flask, Express 5, SQL / Drizzle)", level: 85, label: "Advanced" },
-              { name: "C++20 (Concurrency, Win32/WinSock2, CMake, CTest)", level: 78, label: "Proficient" },
+              { name: "C++20 / C++17 (Concurrency, Win32/WinSock2, Gorgon Graphics, CMake)", level: 80, label: "Proficient" },
               { name: "MLOps & CI/CD (Docker, GitHub Actions, Pytest, Hugging Face)", level: 82, label: "Advanced" },
               { name: "Game Development (Unity Engine & C# Scripting)", level: 55, label: "Developing" },
             ].map((skill, i) => (
@@ -375,13 +384,13 @@ export default function Portfolio() {
             className="mt-16 pt-8 border-t border-border/50 flex flex-wrap gap-4 text-sm font-mono text-muted-foreground"
           >
             <span className="text-foreground">Core Disciplines:</span>
-            <span>Explainable AI (Grad-CAM & Uncertainty)</span>
+            <span>Reliability-Aware Clinical AI (Grad-CAM &amp; Calibration)</span>
             <span>·</span>
-            <span>Information Retrieval (BM25F & Vector RRF)</span>
+            <span>Computer Graphics &amp; Aliasing (2D Affine &amp; 4×4 SSAA)</span>
             <span>·</span>
-            <span>Multilingual Web Platforms (TR/EN/RU/AR)</span>
+            <span>Information Retrieval (BM25F &amp; Vector RRF)</span>
             <span>·</span>
-            <span>Video Editing & Visual Design</span>
+            <span>Multilingual Web Platforms (TR/EN/RU/AR + RTL)</span>
           </motion.div>
         </div>
       </section>
@@ -480,7 +489,14 @@ export default function Portfolio() {
                 className="group relative bg-card border border-border p-8 hover:border-primary/50 transition-all duration-300 flex flex-col h-full"
               >
                 <div className="absolute inset-0 bg-gradient-to-br from-primary/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none" />
-                <div className="font-mono text-xs text-primary mb-5 tracking-widest">{project.domainBadge}</div>
+                <div className="flex flex-wrap items-center justify-between gap-2 mb-5">
+                  <div className="font-mono text-xs text-primary tracking-widest">{project.domainBadge}</div>
+                  {project.statusBadge && (
+                    <span className="px-2 py-0.5 bg-primary/10 border border-primary/30 font-mono text-[10px] uppercase tracking-wider text-primary whitespace-nowrap">
+                      {project.statusBadge}
+                    </span>
+                  )}
+                </div>
                 <div className="mb-5 p-4 bg-background inline-block w-max rounded border border-border/50">
                   {getCategoryIcon(project.category)}
                 </div>
@@ -522,19 +538,65 @@ export default function Portfolio() {
                   >
                     <Terminal size={13} /> Inspect Case Study
                   </button>
-                  <a
-                    href={project.repoUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="text-xs font-mono text-muted-foreground hover:text-foreground flex items-center gap-1 transition-colors"
-                  >
-                    GitHub <ExternalLink size={12} />
-                  </a>
+                  {project.repoUrl ? (
+                    <a
+                      href={project.repoUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="text-xs font-mono text-muted-foreground hover:text-foreground flex items-center gap-1 transition-colors"
+                    >
+                      GitHub <ExternalLink size={12} />
+                    </a>
+                  ) : (
+                    <span className="text-xs font-mono text-muted-foreground flex items-center gap-1">
+                      <Lock size={12} /> Private Repo
+                    </span>
+                  )}
                 </div>
               </motion.div>
             ))}
           </div>
           )}
+
+          {/* More Open-Source Projects */}
+          <div className="mt-16 pt-12 border-t border-border/50">
+            <h3 className="text-xl md:text-2xl font-bold mb-6 flex items-center gap-3">
+              <span className="text-primary font-mono text-sm">03b.</span> More Open-Source Projects
+            </h3>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              {ADDITIONAL_PROJECTS.map((repo) => (
+                <div
+                  key={repo.id}
+                  className="bg-card border border-border p-6 hover:border-primary/40 transition-colors flex flex-col gap-4"
+                >
+                  <div className="flex items-start justify-between gap-4">
+                    <h4 className="text-lg font-bold tracking-tight">{repo.title}</h4>
+                    <a
+                      href={repo.repoUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="text-xs font-mono text-primary hover:underline flex items-center gap-1 shrink-0"
+                    >
+                      GitHub <ExternalLink size={12} />
+                    </a>
+                  </div>
+                  <p className="text-sm text-muted-foreground font-light leading-relaxed flex-grow">
+                    {repo.summary}
+                  </p>
+                  <div className="flex flex-wrap gap-1.5">
+                    {repo.techStack.map((tech) => (
+                      <span
+                        key={tech}
+                        className="px-2 py-0.5 bg-background border border-border text-[11px] font-mono text-muted-foreground"
+                      >
+                        {tech}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
         </div>
       </section>
 
@@ -557,8 +619,15 @@ export default function Portfolio() {
         <div className="p-6 md:p-8">
           <div className="flex items-start justify-between gap-4 border-b border-border pb-5">
             <div>
-              <div className="font-mono text-xs text-primary tracking-widest uppercase mb-2">
-                {selectedProject.domainBadge}
+              <div className="flex flex-wrap items-center gap-3 mb-2">
+                <div className="font-mono text-xs text-primary tracking-widest uppercase">
+                  {selectedProject.domainBadge}
+                </div>
+                {selectedProject.statusBadge && (
+                  <span className="px-2 py-0.5 bg-primary/10 border border-primary/30 font-mono text-[10px] uppercase tracking-wider text-primary whitespace-nowrap">
+                    {selectedProject.statusBadge}
+                  </span>
+                )}
               </div>
               <h2 id="case-study-dialog-title" className="text-2xl md:text-3xl font-bold tracking-tight">
                 {selectedProject.title}
@@ -627,18 +696,50 @@ export default function Portfolio() {
                 ))}
               </div>
             </div>
+
+            {/* Related Case Studies */}
+            {relatedProjects.length > 0 && (
+              <div>
+                <h3 className="font-mono text-xs uppercase tracking-widest text-primary mb-2">
+                  Related Case Studies
+                </h3>
+                <div className="flex flex-wrap gap-2">
+                  {relatedProjects.map((match) => (
+                    <button
+                      key={match.project.id}
+                      type="button"
+                      onClick={() => setSelectedProject(match.project)}
+                      className="px-3 py-1.5 bg-background border border-border hover:border-primary/60 hover:text-primary font-mono text-xs transition-colors cursor-pointer"
+                    >
+                      {match.project.title}
+                      {match.sharedTech.length > 0 && (
+                        <span className="text-muted-foreground ml-1.5">
+                          ({match.sharedTech.length} shared)
+                        </span>
+                      )}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-4 border-t border-border pt-5">
             <div className="flex flex-wrap items-center gap-2">
-              <a
-                href={selectedProject.repoUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="px-6 py-3 bg-primary text-primary-foreground font-mono text-xs font-bold uppercase tracking-wider hover:bg-primary/90 transition-colors flex items-center gap-2"
-              >
-                Open GitHub Repository <ExternalLink size={14} />
-              </a>
+              {selectedProject.repoUrl ? (
+                <a
+                  href={selectedProject.repoUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="px-6 py-3 bg-primary text-primary-foreground font-mono text-xs font-bold uppercase tracking-wider hover:bg-primary/90 transition-colors flex items-center gap-2"
+                >
+                  Open GitHub Repository <ExternalLink size={14} />
+                </a>
+              ) : (
+                <span className="px-4 py-3 bg-background border border-primary/30 font-mono text-xs text-primary flex items-center gap-2">
+                  <Lock size={14} /> Private Repository — Source Pending Public Release
+                </span>
+              )}
               <button
                 type="button"
                 onClick={() => stepSelectedProject(-1)}
@@ -688,18 +789,18 @@ export default function Portfolio() {
               {[
                 {
                   title: "Machine Learning & Clinical AI",
-                  tools: "PyTorch, Scikit-Learn, LightGBM, Grad-CAM, FastAPI",
-                  desc: "Multi-modal medical imaging & biosignal diagnostics, 9-model cross-validation tournaments, and calibrated uncertainty quantification.",
+                  tools: "PyTorch, Scikit-Learn, LightGBM, Grad-CAM, FastAPI, uv",
+                  desc: "Multi-modal medical imaging & biosignal diagnostics, reliability-aware ECG report verification & calibration (CordaIQ), and 9-model cross-validation tournaments.",
                 },
                 {
-                  title: "Native C++20 Systems Engineering",
-                  tools: "C++20, std::jthread, Win32/WinSock2, CMake, CTest",
-                  desc: "Zero-dependency hybrid BM25F + dense vector search engines, PageRank/Tarjan dependency graph analyzers, and MinHash LSH clone detection.",
+                  title: "Native C++ Systems & Computer Graphics",
+                  tools: "C++20 / C++17, std::jthread, Win32/WinSock2, Gorgon 4.2, CMake, CTest",
+                  desc: "Zero-dependency hybrid BM25F + dense vector search & dependency graph analysis (CortexCPP), plus real-time optical Moiré interference & 4×4 SSAA visualization (Moiré Lab).",
                 },
                 {
                   title: "Full-Stack Web & Multilingual Platforms",
-                  tools: "React 19, Next.js, TypeScript, Flask, Drizzle ORM",
-                  desc: "Production healthcare portals, academic planners, scenic travel platforms (Drive KKTC), and 4-language (TR/EN/RU/AR) agency architectures.",
+                  tools: "React 19, Next.js, TypeScript, Express 5, OpenAPI, Flask, Drizzle ORM",
+                  desc: "Production healthcare portals (Oluwarotimi Specialist Clinic), 4-language (TR/EN/RU/AR + RTL) agency platforms (CySocial), scenic route planners (Drive KKTC), and academic planners (Smart Student Planner).",
                 },
                 {
                   title: "Interactive Game Development",
@@ -746,7 +847,7 @@ export default function Portfolio() {
             >
               <div>
                 <h3 className="text-2xl font-bold mb-2">European University of Lefke</h3>
-                <div className="text-lg text-muted-foreground">BSc in Software Engineering / Computer Science</div>
+                <div className="text-lg text-muted-foreground">BSc in Software Engineering</div>
               </div>
               <div className="flex items-center gap-4 font-mono text-sm">
                 <span className="text-primary">Status</span>
@@ -754,8 +855,9 @@ export default function Portfolio() {
                 <span>Expected 2027</span>
               </div>
               <div className="pt-4 border-t border-border/50 font-mono text-xs text-muted-foreground space-y-2">
-                <div>• 14+ Active Open-Source & Private Engineering Repositories on GitHub (@Saivi-9)</div>
-                <div>• Automated CI/CD Verification across Python (Pytest), C++20 (CTest), and Node.js</div>
+                <div>• 17+ Active Open-Source &amp; Private Engineering Repositories on GitHub (@Saivi-9)</div>
+                <div>• Final-Year Capstone: CordaIQ (Reliability-Aware ECG AI &amp; Medical Report Verification)</div>
+                <div>• Automated CI/CD Verification across Python (Pytest), C++ (CTest), and TypeScript/Node.js</div>
               </div>
             </motion.div>
           </div>
@@ -898,7 +1000,7 @@ export default function Portfolio() {
                 <span className="font-mono text-xs">github.com/Saivi-9</span>
               </a>
               <a
-                href="https://www.linkedin.com"
+                href="https://www.linkedin.com/in/olaoluwa-timilehin-400241259"
                 target="_blank"
                 rel="noreferrer"
                 className="text-muted-foreground hover:text-primary transition-colors flex flex-col items-center gap-2"
