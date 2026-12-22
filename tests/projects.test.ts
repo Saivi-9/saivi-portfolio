@@ -10,6 +10,7 @@ import {
   filterFlagshipProjects,
   findFlagshipProjectById,
   findProjectsByTech,
+  findRelatedProjects,
   groupFlagshipProjectsByCategory,
   stepProjectIndex,
   summarizePortfolioApiCoverage,
@@ -114,6 +115,9 @@ test("extractProjectApiEndpoints extracts synced REST endpoints without duplicat
     extractProjectApiEndpoints(deepHealth).includes("/v1/clinical/baroreflex-sensitivity"),
   );
   assert.ok(
+    extractProjectApiEndpoints(deepHealth).includes("/v1/clinical/endothelial-shear-stress"),
+  );
+  assert.ok(
     extractProjectApiEndpoints(studentPredictor).includes(
       "/v1/predict/extracurricular-wellness-balance",
     ),
@@ -131,10 +135,16 @@ test("extractProjectApiEndpoints extracts synced REST endpoints without duplicat
       "/v1/predict/assignment-pacing-discipline",
     ),
   );
+  assert.ok(
+    extractProjectApiEndpoints(studentPredictor).includes(
+      "/v1/predict/learning-modality-alignment",
+    ),
+  );
   assert.ok(extractProjectApiEndpoints(planner).includes("/api/academic/readiness-scorecard"));
   assert.ok(extractProjectApiEndpoints(planner).includes("/api/tasks/study-allocation-plan"));
   assert.ok(extractProjectApiEndpoints(planner).includes("/api/tasks/deadline-congestion"));
   assert.ok(extractProjectApiEndpoints(planner).includes("/api/grades/safety-buffer"));
+  assert.ok(extractProjectApiEndpoints(planner).includes("/api/grades/honors-eligibility"));
 });
 
 test("findProjectsByTech matches exact technology names case-insensitively", () => {
@@ -166,9 +176,26 @@ test("summarizePortfolioApiCoverage aggregates endpoint totals across projects",
     Object.values(summary.endpointsByProject).reduce((acc, list) => acc + list.length, 0),
   );
   assert.ok(
-    summary.endpointsByProject["deep-health-ai"]?.includes("/v1/clinical/baroreflex-sensitivity"),
+    summary.endpointsByProject["deep-health-ai"]?.includes("/v1/clinical/endothelial-shear-stress"),
   );
   assert.ok(
-    summary.endpointsByProject["smart-student-planner"]?.includes("/api/grades/safety-buffer"),
+    summary.endpointsByProject["student-performance-predictor"]?.includes(
+      "/v1/predict/learning-modality-alignment",
+    ),
   );
+  assert.ok(
+    summary.endpointsByProject["smart-student-planner"]?.includes("/api/grades/honors-eligibility"),
+  );
+});
+
+test("findRelatedProjects ranks related case studies by shared tech stack and category", () => {
+  const related = findRelatedProjects(FLAGSHIP_PROJECTS, "deep-health-ai", 2);
+  assert.equal(related.length, 2);
+  assert.equal(related[0].project.id, "student-performance-predictor");
+  assert.ok(related[0].sharedTech.includes("Python"));
+  assert.ok(related[0].sharedTech.includes("FastAPI"));
+  assert.equal(related[0].sameCategory, true);
+
+  assert.deepEqual(findRelatedProjects(FLAGSHIP_PROJECTS, "missing-project"), []);
+  assert.deepEqual(findRelatedProjects(FLAGSHIP_PROJECTS, "deep-health-ai", 0), []);
 });
