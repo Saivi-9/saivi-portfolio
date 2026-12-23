@@ -13,6 +13,7 @@ import {
   findProjectsByTech,
   findRelatedProjects,
   groupFlagshipProjectsByCategory,
+  rankTechStackAdoption,
   stepProjectIndex,
   summarizePortfolioApiCoverage,
   validateContactInput,
@@ -144,6 +145,9 @@ test("extractProjectApiEndpoints extracts synced REST endpoints without duplicat
     extractProjectApiEndpoints(deepHealth).includes("/v1/clinical/endothelial-shear-stress"),
   );
   assert.ok(
+    extractProjectApiEndpoints(deepHealth).includes("/v1/clinical/left-ventricular-strain"),
+  );
+  assert.ok(
     extractProjectApiEndpoints(studentPredictor).includes(
       "/v1/predict/extracurricular-wellness-balance",
     ),
@@ -166,15 +170,25 @@ test("extractProjectApiEndpoints extracts synced REST endpoints without duplicat
       "/v1/predict/learning-modality-alignment",
     ),
   );
+  assert.ok(
+    extractProjectApiEndpoints(studentPredictor).includes(
+      "/v1/predict/exam-readiness-trajectory",
+    ),
+  );
   assert.ok(extractProjectApiEndpoints(planner).includes("/api/academic/readiness-scorecard"));
   assert.ok(extractProjectApiEndpoints(planner).includes("/api/tasks/study-allocation-plan"));
   assert.ok(extractProjectApiEndpoints(planner).includes("/api/tasks/deadline-congestion"));
   assert.ok(extractProjectApiEndpoints(planner).includes("/api/grades/safety-buffer"));
   assert.ok(extractProjectApiEndpoints(planner).includes("/api/grades/honors-eligibility"));
+  assert.ok(extractProjectApiEndpoints(planner).includes("/api/grades/credit-load-audit"));
   assert.ok(
     extractProjectApiEndpoints(cortex).includes("/api/symbol-complexity-distribution"),
   );
+  assert.ok(
+    extractProjectApiEndpoints(cortex).includes("/api/maintainability-distribution"),
+  );
   assert.ok(extractProjectApiEndpoints(cysocial).includes("/api/packages/bundle"));
+  assert.ok(extractProjectApiEndpoints(cysocial).includes("/api/packages/campaign-budget"));
 });
 
 test("findProjectsByTech matches exact technology names case-insensitively", () => {
@@ -260,4 +274,16 @@ test("findRelatedProjects ranks related case studies by shared tech stack and ca
 
   assert.deepEqual(findRelatedProjects(FLAGSHIP_PROJECTS, "missing-project"), []);
   assert.deepEqual(findRelatedProjects(FLAGSHIP_PROJECTS, "deep-health-ai", 0), []);
+});
+
+test("rankTechStackAdoption orders technologies by adoption count and share", () => {
+  const ranked = rankTechStackAdoption(FLAGSHIP_PROJECTS, 3);
+  assert.equal(ranked.length, 3);
+  assert.equal(ranked[0].tech, "Python");
+  assert.equal(ranked[0].count, 5);
+  assert.equal(ranked[0].sharePct, 50);
+  assert.ok(ranked[0].count >= ranked[1].count);
+
+  assert.deepEqual(rankTechStackAdoption([], 5), []);
+  assert.deepEqual(rankTechStackAdoption(FLAGSHIP_PROJECTS, 0), []);
 });
