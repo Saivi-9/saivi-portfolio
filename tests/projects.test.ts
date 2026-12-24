@@ -15,6 +15,7 @@ import {
   groupFlagshipProjectsByCategory,
   rankTechStackAdoption,
   stepProjectIndex,
+  summarizeCategoryMetrics,
   summarizePortfolioApiCoverage,
   validateContactInput,
 } from "../src/data/projects.ts";
@@ -286,4 +287,26 @@ test("rankTechStackAdoption orders technologies by adoption count and share", ()
 
   assert.deepEqual(rankTechStackAdoption([], 5), []);
   assert.deepEqual(rankTechStackAdoption(FLAGSHIP_PROJECTS, 0), []);
+});
+
+test("summarizeCategoryMetrics reports visibility splits and documented endpoints per category", () => {
+  const metrics = summarizeCategoryMetrics(FLAGSHIP_PROJECTS);
+  assert.equal(metrics.length, 3);
+  const ai = metrics.find((m) => m.category === "AI & ML");
+  assert.ok(ai);
+  assert.equal(ai.projectCount, 4);
+  assert.equal(ai.publicCount, 3);
+  assert.equal(ai.privateCount, 1);
+  assert.ok(ai.documentedEndpointCount >= 40);
+
+  const summary = summarizePortfolioApiCoverage(FLAGSHIP_PROJECTS);
+  assert.ok(summary.endpointsByProject["deep-health-ai"]?.includes("/v1/clinical/diastolic-torsion-recoil"));
+  assert.ok(
+    summary.endpointsByProject["student-performance-predictor"]?.includes(
+      "/v1/predict/cognitive-load-balance",
+    ),
+  );
+  assert.ok(summary.endpointsByProject["cortex-cpp"]?.includes("/api/symbol-density-distribution"));
+  assert.ok(summary.endpointsByProject["cysocial"]?.includes("/api/packages/annual-comparison"));
+  assert.ok(summary.endpointsByProject["smart-student-planner"]?.includes("/api/grades/term-projection"));
 });
