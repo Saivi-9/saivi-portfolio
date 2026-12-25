@@ -4,6 +4,7 @@ import {
   ADDITIONAL_PROJECTS,
   FLAGSHIP_PROJECTS,
   PROJECT_FILTER_CATEGORIES,
+  buildTechCategoryMatrix,
   collectTechStackIndex,
   computeCategoryCounts,
   computeTechStackCounts,
@@ -309,4 +310,28 @@ test("summarizeCategoryMetrics reports visibility splits and documented endpoint
   assert.ok(summary.endpointsByProject["cortex-cpp"]?.includes("/api/symbol-density-distribution"));
   assert.ok(summary.endpointsByProject["cysocial"]?.includes("/api/packages/annual-comparison"));
   assert.ok(summary.endpointsByProject["smart-student-planner"]?.includes("/api/grades/term-projection"));
+});
+
+test("buildTechCategoryMatrix maps technology adoption across categories and syncs 2026-12-25 endpoints", () => {
+  const matrix = buildTechCategoryMatrix(FLAGSHIP_PROJECTS);
+  const pythonRow = matrix.find((entry) => entry.tech === "Python");
+  assert.ok(pythonRow);
+  assert.equal(pythonRow.totalCount, 5);
+  assert.equal(pythonRow.categoryCounts["AI & ML"], 4);
+  assert.equal(pythonRow.categoryCounts["Full-Stack Web"], 1);
+  assert.equal(pythonRow.categoryCounts["C++ Systems"], 0);
+  assert.deepEqual(buildTechCategoryMatrix([]), []);
+
+  const summary = summarizePortfolioApiCoverage(FLAGSHIP_PROJECTS);
+  assert.ok(
+    summary.endpointsByProject["deep-health-ai"]?.includes("/v1/clinical/pulmonary-arterial-stiffness"),
+  );
+  assert.ok(
+    summary.endpointsByProject["student-performance-predictor"]?.includes(
+      "/v1/predict/retention-consolidation-index",
+    ),
+  );
+  assert.ok(summary.endpointsByProject["cortex-cpp"]?.includes("/api/nesting-complexity-matrix"));
+  assert.ok(summary.endpointsByProject["cysocial"]?.includes("/api/packages/post-efficiency"));
+  assert.ok(summary.endpointsByProject["smart-student-planner"]?.includes("/api/grades/stability"));
 });
