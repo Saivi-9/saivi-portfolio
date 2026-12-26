@@ -47,7 +47,7 @@ export const FLAGSHIP_PROJECTS: ProjectCaseStudy[] = [
       "2D ResidualChestCNN + ResNet-18 & MobileNetV2 transfer learning with Spatial Attention, Grad-CAM localization overlays, and Monte Carlo Dropout epistemic uncertainty.",
       "1D Convolutional Autoencoder & ResNet1D trained on MIT-BIH & synthetic arrhythmia cohorts with automated QRS/PR/QTc/ST telemetry extraction.",
       "20-biomarker Stacking Ensemble Cardiology EHR triage engine with multi-modal CXR + ECG risk fusion.",
-      "FastAPI microservice with `/v1/system/diagnostics`, `/v1/clinical/biomarker-audit`, `/v1/clinical/cardiovascular-profile`, `/v1/clinical/ischemic-burden`, `/v1/clinical/cardiometabolic-index`, `/v1/clinical/chronotropic-reserve`, `/v1/clinical/vascular-stiffness`, `/v1/clinical/myocardial-supply-demand`, `/v1/clinical/coronary-perfusion-pressure`, `/v1/clinical/autonomic-recovery`, `/v1/clinical/ventricular-workload-reserve`, `/v1/clinical/coronary-plaque-risk`, `/v1/clinical/diastolic-stiffness`, `/v1/clinical/ventricular-arterial-coupling`, `/v1/clinical/aortic-wave-reflection`, `/v1/clinical/microvascular-resistance`, `/v1/clinical/myocardial-oxygen-efficiency`, `/v1/clinical/coronary-collateral-reserve`, `/v1/clinical/baroreflex-sensitivity`, `/v1/clinical/endothelial-shear-stress`, `/v1/clinical/left-ventricular-strain`, `/v1/clinical/diastolic-torsion-recoil`, `/v1/clinical/pulmonary-arterial-stiffness`, `/v1/ecg/clinical-summary`, and an interactive React 19 medical PACS workstation.",
+      "FastAPI microservice with `/v1/system/diagnostics`, `/v1/clinical/biomarker-audit`, `/v1/clinical/cardiovascular-profile`, `/v1/clinical/ischemic-burden`, `/v1/clinical/cardiometabolic-index`, `/v1/clinical/chronotropic-reserve`, `/v1/clinical/vascular-stiffness`, `/v1/clinical/myocardial-supply-demand`, `/v1/clinical/coronary-perfusion-pressure`, `/v1/clinical/autonomic-recovery`, `/v1/clinical/ventricular-workload-reserve`, `/v1/clinical/coronary-plaque-risk`, `/v1/clinical/diastolic-stiffness`, `/v1/clinical/ventricular-arterial-coupling`, `/v1/clinical/aortic-wave-reflection`, `/v1/clinical/microvascular-resistance`, `/v1/clinical/myocardial-oxygen-efficiency`, `/v1/clinical/coronary-collateral-reserve`, `/v1/clinical/baroreflex-sensitivity`, `/v1/clinical/endothelial-shear-stress`, `/v1/clinical/left-ventricular-strain`, `/v1/clinical/diastolic-torsion-recoil`, `/v1/clinical/pulmonary-arterial-stiffness`, `/v1/clinical/cardiac-power-output`, `/v1/ecg/clinical-summary`, and an interactive React 19 medical PACS workstation.",
     ],
     metrics: [
       { label: "CXR Test Accuracy", value: "100% (1.00 AUC)" },
@@ -96,7 +96,7 @@ export const FLAGSHIP_PROJECTS: ProjectCaseStudy[] = [
     architectureHighlights: [
       "Automated feature engineering pipeline deriving study efficiency, academic momentum, cognitive sleep deficit, engagement score, and wellbeing index.",
       "9-model 5-fold cross-validation tournament benchmarking LightGBM, HistGradientBoosting, Stacking Ensemble, MLP Neural Network, Random Forest, Extra Trees, Ridge, and ElasticNet.",
-      "Interactive React Coaching Studio with `/v1/predict/model-consensus`, `/v1/predict/cohort-benchmark`, `/v1/predict/study-efficiency-audit`, `/v1/predict/grade-tier-readiness`, `/v1/predict/attendance-coursework-synergy`, `/v1/predict/sleep-cognitive-recovery`, `/v1/predict/practice-mastery-roi`, `/v1/predict/time-budget-allocation`, `/v1/predict/exam-readiness-velocity`, `/v1/predict/academic-resilience`, `/v1/predict/consistency-momentum`, `/v1/predict/digital-wellness-focus`, `/v1/predict/tutoring-intervention-lift`, `/v1/predict/attendance-recovery-sensitivity`, `/v1/predict/commute-fatigue-impact`, `/v1/predict/extracurricular-wellness-balance`, `/v1/predict/support-ecosystem-readiness`, `/v1/predict/stress-burnout-risk`, `/v1/predict/assignment-pacing-discipline`, `/v1/predict/learning-modality-alignment`, `/v1/predict/exam-readiness-trajectory`, `/v1/predict/cognitive-load-balance`, `/v1/predict/retention-consolidation-index`, What-If intervention trajectory simulations, and live Hugging Face Hub benchmark integration.",
+      "Interactive React Coaching Studio with `/v1/predict/model-consensus`, `/v1/predict/cohort-benchmark`, `/v1/predict/study-efficiency-audit`, `/v1/predict/grade-tier-readiness`, `/v1/predict/attendance-coursework-synergy`, `/v1/predict/sleep-cognitive-recovery`, `/v1/predict/practice-mastery-roi`, `/v1/predict/time-budget-allocation`, `/v1/predict/exam-readiness-velocity`, `/v1/predict/academic-resilience`, `/v1/predict/consistency-momentum`, `/v1/predict/digital-wellness-focus`, `/v1/predict/tutoring-intervention-lift`, `/v1/predict/attendance-recovery-sensitivity`, `/v1/predict/commute-fatigue-impact`, `/v1/predict/extracurricular-wellness-balance`, `/v1/predict/support-ecosystem-readiness`, `/v1/predict/stress-burnout-risk`, `/v1/predict/assignment-pacing-discipline`, `/v1/predict/learning-modality-alignment`, `/v1/predict/exam-readiness-trajectory`, `/v1/predict/cognitive-load-balance`, `/v1/predict/retention-consolidation-index`, `/v1/predict/test-anxiety-resilience`, What-If intervention trajectory simulations, and live Hugging Face Hub benchmark integration.",
     ],
     metrics: [
       { label: "Cohort Size", value: "20,000 Students" },
@@ -148,7 +148,7 @@ export const FLAGSHIP_PROJECTS: ProjectCaseStudy[] = [
       "Hybrid Reciprocal Rank Fusion combining field-weighted BM25F with 128-D Signed Random Projection dense embeddings.",
       "20-iteration PageRank architectural hub ranking and Tarjan's Strongly Connected Components (O(V + E)) circular dependency detector.",
       "64-hash MinHash LSH clone detection, FNV-1a checksummed binary snapshots (`CTXI`), and overlapped Win32 `ReadDirectoryChangesW` live file watching.",
-      "Embedded WinSock2 HTTP/1.1 Web Studio exposing analytics endpoints including `/api/file-size-distribution`, `/api/comment-density-distribution`, `/api/dependency-fanout-distribution`, `/api/symbol-complexity-distribution`, `/api/maintainability-distribution`, `/api/symbol-density-distribution`, and `/api/nesting-complexity-matrix`.",
+      "Embedded WinSock2 HTTP/1.1 Web Studio exposing analytics endpoints including `/api/file-size-distribution`, `/api/comment-density-distribution`, `/api/dependency-fanout-distribution`, `/api/symbol-complexity-distribution`, `/api/maintainability-distribution`, `/api/symbol-density-distribution`, `/api/nesting-complexity-matrix`, and `/api/coupling-cohesion-ratio`.",
     ],
     metrics: [
       { label: "Indexing Throughput", value: "908,810 tok/s" },
@@ -195,7 +195,7 @@ export const FLAGSHIP_PROJECTS: ProjectCaseStudy[] = [
     architectureHighlights: [
       "Type-safe 4-language (TR, EN, RU, AR) localization layer with full Arabic RTL layout support, accessible dialogs, and dark/light theme persistence.",
       "Contract-first pnpm monorepo pairing OpenAPI 3.1 specifications with Orval-generated React Query hooks, Zod v4 validators, and Drizzle ORM + PostgreSQL persistence.",
-      "Express 5 agency & pricing API exposing `/api/healthz`, `/api/meta`, `/api/services`, `/api/packages`, `/api/packages/compare`, `/api/packages/recommend`, `/api/packages/upgrade`, `/api/packages/bundle`, `/api/packages/campaign-budget`, `/api/packages/annual-comparison`, and `/api/packages/post-efficiency` verified by automated unit tests.",
+      "Express 5 agency & pricing API exposing `/api/healthz`, `/api/meta`, `/api/services`, `/api/packages`, `/api/packages/compare`, `/api/packages/recommend`, `/api/packages/upgrade`, `/api/packages/bundle`, `/api/packages/campaign-budget`, `/api/packages/annual-comparison`, `/api/packages/post-efficiency`, and `/api/packages/account-capacity` verified by automated unit tests.",
     ],
     metrics: [
       { label: "Localization", value: "4 Languages + RTL" },
@@ -243,7 +243,7 @@ export const FLAGSHIP_PROJECTS: ProjectCaseStudy[] = [
     architectureHighlights: [
       "Authenticated multi-user Flask + Flask-Login + SQLAlchemy 2.x application backed by SQLite.",
       "Credit-weighted 4.0-scale GPA engine (`A+` through `F`) and priority-coded (`High`, `Medium`, `Low`) deadline tracker.",
-      "REST JSON telemetry endpoints (`/api/health`, `/api/stats`, `/api/academic/readiness-scorecard`, `/api/tasks/study-allocation-plan`, `/api/tasks/deadline-congestion`, `/api/grades/safety-buffer`, `/api/grades/honors-eligibility`, `/api/grades/credit-load-audit`, `/api/grades/term-projection`, `/api/grades/stability`, `/calendar-events`) verified with automated in-memory SQLite pytest suites.",
+      "REST JSON telemetry endpoints (`/api/health`, `/api/stats`, `/api/academic/readiness-scorecard`, `/api/tasks/study-allocation-plan`, `/api/tasks/deadline-congestion`, `/api/grades/safety-buffer`, `/api/grades/honors-eligibility`, `/api/grades/credit-load-audit`, `/api/grades/term-projection`, `/api/grades/stability`, `/api/grades/credit-efficiency`, `/calendar-events`) verified with automated in-memory SQLite pytest suites.",
     ],
     metrics: [
       { label: "GPA Precision", value: "Credit-Weighted 4.0" },
@@ -267,7 +267,7 @@ export const FLAGSHIP_PROJECTS: ProjectCaseStudy[] = [
     architectureHighlights: [
       "Precision dosage planner computing total chemical liters (`L/ha * hectares`), nozzle spray duration, and automated tank refill stops.",
       "Automated meteorological and battery safety cutoffs (`HOLD_HIGH_WIND` above 22.0 km/h, `HOLD_THERMAL_EVAPORATION` above 35.0 °C or below 25% humidity, and `HOLD_LOW_BATTERY` below 30%).",
-      "Fleet-wide telemetry aggregator tracking total hectares treated, chemical volume dispensed, mission readiness, battery endurance auditing (`mission_battery_endurance_audit`), refill sortie scheduling (`mission_tank_refill_schedule`), swath coverage reporting (`mission_spray_swath_coverage_report`), and fleet dispatch readiness (`fleet_dispatch_readiness_scorecard`).",
+      "Fleet-wide telemetry aggregator tracking total hectares treated, chemical volume dispensed, mission readiness, battery endurance auditing (`mission_battery_endurance_audit`), refill sortie scheduling (`mission_tank_refill_schedule`), swath coverage reporting (`mission_spray_swath_coverage_report`), fleet dispatch readiness (`fleet_dispatch_readiness_scorecard`), and chemical inventory forecasting (`fleet_chemical_inventory_forecast`).",
     ],
     metrics: [
       { label: "Wind Safety Cutoff", value: "≤ 22.0 km/h" },
@@ -613,4 +613,36 @@ export function buildTechCategoryMatrix(
       categoryCounts,
     }))
     .sort((a, b) => b.totalCount - a.totalCount || a.tech.localeCompare(b.tech));
+}
+
+export interface CategoryEndpointDistributionEntry {
+  category: ProjectCategory;
+  projectCount: number;
+  endpointCount: number;
+  sharePct: number;
+}
+
+/** Summarize documented API endpoint distribution and share percentages by project category. */
+export function summarizeCategoryEndpointDistribution(
+  projects: readonly ProjectCaseStudy[],
+): CategoryEndpointDistributionEntry[] {
+  const coverage = summarizePortfolioApiCoverage(projects);
+  const categories: ProjectCategory[] = ["AI & ML", "C++ Systems", "Full-Stack Web"];
+
+  return categories.map((category) => {
+    const categoryProjects = projects.filter((p) => p.category === category);
+    const endpointCount = categoryProjects.reduce(
+      (sum, project) => sum + (coverage.endpointsByProject[project.id]?.length ?? 0),
+      0,
+    );
+    return {
+      category,
+      projectCount: categoryProjects.length,
+      endpointCount,
+      sharePct:
+        coverage.totalEndpoints > 0
+          ? Math.round((endpointCount / coverage.totalEndpoints) * 100)
+          : 0,
+    };
+  });
 }

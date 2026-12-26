@@ -8,6 +8,7 @@ import {
   collectTechStackIndex,
   computeCategoryCounts,
   computeTechStackCounts,
+  summarizeCategoryEndpointDistribution,
   extractProjectApiEndpoints,
   filterFlagshipProjects,
   findFlagshipProjectById,
@@ -334,4 +335,26 @@ test("buildTechCategoryMatrix maps technology adoption across categories and syn
   assert.ok(summary.endpointsByProject["cortex-cpp"]?.includes("/api/nesting-complexity-matrix"));
   assert.ok(summary.endpointsByProject["cysocial"]?.includes("/api/packages/post-efficiency"));
   assert.ok(summary.endpointsByProject["smart-student-planner"]?.includes("/api/grades/stability"));
+});
+
+test("summarizeCategoryEndpointDistribution aggregates endpoints per category and syncs 2026-12-26 endpoints", () => {
+  const dist = summarizeCategoryEndpointDistribution(FLAGSHIP_PROJECTS);
+  assert.equal(dist.length, 3);
+  const aiRow = dist.find((entry) => entry.category === "AI & ML");
+  assert.ok(aiRow && aiRow.endpointCount > 0 && aiRow.sharePct > 0);
+  assert.deepEqual(
+    summarizeCategoryEndpointDistribution([]).map((d) => d.endpointCount),
+    [0, 0, 0],
+  );
+
+  const summary = summarizePortfolioApiCoverage(FLAGSHIP_PROJECTS);
+  assert.ok(summary.endpointsByProject["deep-health-ai"]?.includes("/v1/clinical/cardiac-power-output"));
+  assert.ok(
+    summary.endpointsByProject["student-performance-predictor"]?.includes(
+      "/v1/predict/test-anxiety-resilience",
+    ),
+  );
+  assert.ok(summary.endpointsByProject["cortex-cpp"]?.includes("/api/coupling-cohesion-ratio"));
+  assert.ok(summary.endpointsByProject["cysocial"]?.includes("/api/packages/account-capacity"));
+  assert.ok(summary.endpointsByProject["smart-student-planner"]?.includes("/api/grades/credit-efficiency"));
 });
