@@ -9,6 +9,7 @@ import {
   computeCategoryCounts,
   computeTechStackCounts,
   summarizeCategoryEndpointDistribution,
+  summarizeProjectVisibilitySplit,
   extractProjectApiEndpoints,
   filterFlagshipProjects,
   findFlagshipProjectById,
@@ -357,4 +358,30 @@ test("summarizeCategoryEndpointDistribution aggregates endpoints per category an
   assert.ok(summary.endpointsByProject["cortex-cpp"]?.includes("/api/coupling-cohesion-ratio"));
   assert.ok(summary.endpointsByProject["cysocial"]?.includes("/api/packages/account-capacity"));
   assert.ok(summary.endpointsByProject["smart-student-planner"]?.includes("/api/grades/credit-efficiency"));
+});
+
+test("summarizeProjectVisibilitySplit tallies public vs private projects and syncs 2026-12-27 endpoints", () => {
+  const visibility = summarizeProjectVisibilitySplit(FLAGSHIP_PROJECTS);
+  assert.equal(visibility.totalProjects, 10);
+  assert.equal(visibility.publicCount, 8);
+  assert.equal(visibility.privateCount, 2);
+  assert.equal(visibility.publicSharePct, 80);
+
+  assert.deepEqual(summarizeProjectVisibilitySplit([]), {
+    totalProjects: 0,
+    publicCount: 0,
+    privateCount: 0,
+    publicSharePct: 0,
+  });
+
+  const summary = summarizePortfolioApiCoverage(FLAGSHIP_PROJECTS);
+  assert.ok(summary.endpointsByProject["deep-health-ai"]?.includes("/v1/clinical/right-ventricular-strain"));
+  assert.ok(
+    summary.endpointsByProject["student-performance-predictor"]?.includes(
+      "/v1/predict/metacognitive-study-calibration",
+    ),
+  );
+  assert.ok(summary.endpointsByProject["cortex-cpp"]?.includes("/api/comment-complexity-balance"));
+  assert.ok(summary.endpointsByProject["cysocial"]?.includes("/api/packages/overage-projection"));
+  assert.ok(summary.endpointsByProject["smart-student-planner"]?.includes("/api/grades/gpa-leverage"));
 });
